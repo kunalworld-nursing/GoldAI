@@ -5,9 +5,15 @@ data import and validation, indicators and features, labels, a supervised
 classifier, a realistic backtester with prop-firm risk rules, walk-forward
 validation, reporting, ONNX export and an MQL5 parity path.
 
-**Status:** built in stages. See `docs/progress.md` for what is done and what
-is pending. No stage is marked complete without its tests passing and its
-outputs saved.
+**Status:** all ten stages are built and documented. See `docs/progress.md`
+for the numbers each stage produced and `docs/limitations.md` for what the
+system cannot tell you.
+
+**Headline result:** on 2015-2025 XAUUSD M15 data the specified strategy has
+no measurable edge. Walk-forward, six folds: 5,000 USD becomes 748.65, an 85%
+loss, and the prop-firm internal stop fires five days into the first fold.
+The engineering is done; the strategy is not profitable, and this repository
+says so instead of tuning until it looks otherwise.
 
 > This is research software. It does not trade, it is not connected to any
 > broker, and it makes no claim of profitability. Every number it prints comes
@@ -65,7 +71,7 @@ and alternatives are in `docs/data_sources.md`.
 | 4 | Backtesting engine | done |
 | 5 | Costs and prop-firm risk controls | done |
 | 6 | Walk-forward and out-of-sample tests | done |
-| 7 | Performance reports and charts | pending |
-| 8 | ONNX export and verification | pending |
-| 9 | MQL5 integration and parity tests | pending |
-| 10 | Documentation and final validation | pending |
+| 7 | Performance reports and charts | done |
+| 8 | ONNX export and verification | done |
+| 9 | MQL5 integration and parity tests | done (MQL5 side uncompiled - see docs/mql5_parity.md) |
+| 10 | Documentation and final validation | done |
