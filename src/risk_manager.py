@@ -68,6 +68,9 @@ class RiskManager:
         self.overall_floor = cfg.initial_balance * (1.0 - cfg.overall_loss_limit_pct)
         self.internal_overall_floor = cfg.initial_balance * (1.0 - cfg.internal_overall_stop_pct)
         self.state: Optional[RiskState] = None
+        # Tracked across the whole run, not per day.
+        self.worst_daily_loss_pct = 0.0
+        self.worst_overall_dd_pct = 0.0
 
     # -- helpers -----------------------------------------------------------
     def day_id(self, ts: pd.Timestamp) -> str:
@@ -107,6 +110,7 @@ class RiskManager:
         # Overall: baseline is the initial balance and is never reset.
         overall_dd = (equity - self.initial_balance) / self.initial_balance
         state.worst_overall_dd_pct = min(state.worst_overall_dd_pct, overall_dd)
+        self.worst_overall_dd_pct = min(self.worst_overall_dd_pct, overall_dd)
         if not state.overall_locked:
             if self.cfg.overall_loss_limit_pct > 0 and equity <= self.overall_floor:
                 state.overall_locked = True
@@ -120,6 +124,7 @@ class RiskManager:
         # Daily: baseline is the day's starting equity.
         daily_dd = (equity - state.day_start_equity) / state.day_start_equity
         state.worst_daily_loss_pct = min(state.worst_daily_loss_pct, daily_dd)
+        self.worst_daily_loss_pct = min(self.worst_daily_loss_pct, daily_dd)
         if not state.daily_locked:
             limits = self.daily_limits(state.day_start_equity)
             if (self.cfg.daily_loss_limit_pct > 0
@@ -201,8 +206,8 @@ def simulate_risk(equity: pd.DataFrame, cfg: RiskConfig) -> Dict:
         "first_locked_day": locked_days[0] if locked_days else None,
         "locked_days_sample": locked_days[:10],
         "overall_breach": first_overall_breach,
-        "worst_daily_loss_pct": None if state is None else round(state.worst_daily_loss_pct * 100, 3),
-        "worst_overall_dd_pct": None if state is None else round(state.worst_overall_dd_pct * 100, 3),
+        "worst_daily_loss_pct": round(mgr.worst_daily_loss_pct * 100, 3),
+        "worst_overall_dd_pct": round(mgr.worst_overall_dd_pct * 100, 3),
         "breach_count": 0 if state is None else len(state.breaches),
         "breaches": [] if state is None else state.breaches[:50],
         "final_equity": round(last_equity, 2),

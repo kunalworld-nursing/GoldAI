@@ -737,10 +737,12 @@ print("saved reports/stage5_risk.png")
 ## Stage 5 result
 
 With the specified strategy and the specified risk budget, the internal daily
-stop fires on the first volatile day and the internal overall stop (4%) a few
-days later, so the account is effectively dead within the first week of the
-out-of-sample block. The firm's own 8% line is never reached only because
-this project's internal 4% line stops it first.
+stop fires on 2024-05-17 and again on 2024-05-22, and the internal overall
+stop (4%) fires on 2024-05-22 at 19:15 UTC with equity at 4,797.55 - five
+trading days after the out-of-sample block begins. The firm's own 8% line is
+never reached only because this project's internal 4% line stops it first.
+Without any rules the same trades end at 2,189.67 (-56.2%), so the rules are
+not what causes the loss; they are what bounds it.
 
 That is what a 0.25%-risk-per-trade strategy with a losing edge does to a
 5,000 USD account: the risk rules are not the problem, they are the thing
