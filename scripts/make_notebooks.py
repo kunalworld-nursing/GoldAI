@@ -614,9 +614,145 @@ risk rules, which will show how quickly a real account would be locked out.
 ]
 
 
+
+STAGE5 = [
+    md("""
+# GoldAI - Stage 5: FundedNext risk simulation
+
+The backtest from stage 4, replayed through prop-firm risk rules. These are
+**simulation inputs, not a statement of FundedNext's current rules** - the
+firm's own account terms have to be checked before anything is traded.
+
+| rule | value |
+| --- | --- |
+| starting balance | 5,000 USD |
+| daily loss limit | 4% of the day's starting equity |
+| overall loss limit | 8% of the initial balance, never reset |
+| internal daily stop | 1% (this project's own, tighter line) |
+| internal overall stop | 4% |
+| max simultaneous positions | 1 |
+| trading-day reset | 00:00 in a configurable timezone |
+
+Drawdown is measured on **equity**, so floating P/L counts. Once a lock
+triggers, the simulation stops trading: a real account would be closed.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import pandas as pd
+from src.config import load_config
+from src.risk_manager import RiskConfig, RiskManager, simulate_risk
+from src import data_loader as dl, labeling as lb, model as md, backtester as bt, indicators as ind
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+data, _ = lb.build_supervised_dataset(bars, horizon=cfg["labels"]["horizon"],
+                                      atr_threshold=cfg["labels"]["atr_threshold"])
+split = md.chronological_split(len(data), purge=cfg["labels"]["horizon"])
+X = data[md.FEATURE_ORDER].to_numpy(float); y = data["label"].to_numpy(int)
+pipe = md.make_pipeline(random_seed=cfg["model"]["random_seed"]); pipe.fit(X[split.train], y[split.train])
+test = data.iloc[split.test].reset_index(drop=True)
+proba = md._proba_frame(pipe, test[md.FEATURE_ORDER].to_numpy(float))
+atr_map = pd.Series(ind.atr(bars["high"], bars["low"], bars["close"], 14).to_numpy(),
+                    index=pd.to_datetime(bars["time"], utc=True))
+atr_test = atr_map.reindex(pd.to_datetime(test["time"], utc=True)).to_numpy()
+test_bars = bars[bars["time"].isin(set(pd.to_datetime(test["time"], utc=True)))].reset_index(drop=True)
+
+bcfg = dict(cfg.get("backtest", {})); bcfg["bar_minutes"] = cfg["data"]["bar_minutes"]
+bcfg["probability_threshold"] = 0.0          # trade every signal, the worst case
+res = bt.run_backtest(test_bars, bt.make_signals(test, proba, atr_test, 0.0), bt.BacktestConfig(**bcfg))
+print("trades", len(res.trades), "| final balance %.2f" % res.metrics["final_balance"])
+"""),
+    md("## 1. Replay the equity curve through the risk rules"),
+    code("""
+rcfg = dict(cfg["risk"])
+rcfg.setdefault("initial_balance", cfg["backtest"]["initial_balance"])
+risk_cfg = RiskConfig(**rcfg)
+out = simulate_risk(res.equity, risk_cfg)
+print(pd.Series({k: out[k] for k in ("trading_days","days_locked","first_locked_day",
+      "worst_daily_loss_pct","worst_overall_dd_pct","breach_count","final_equity")}).to_string())
+print("\\noverall breach:", out["overall_breach"])
+print("\\nfirst breaches")
+print(pd.DataFrame(out["breaches"][:6]).to_string(index=False))
+"""),
+    md("""The account hits the internal daily stop and then the internal overall stop
+within days of the out-of-sample period starting, and the simulation stops
+there - which is what a real funded account would do."""),
+    md("## 2. How much of the loss is the strategy and how much is the risk rule?"),
+    code("""
+# Same trades, but with the risk rules switched off, to show the raw curve.
+no_rules = RiskConfig(initial_balance=cfg["backtest"]["initial_balance"],
+                      daily_loss_limit_pct=0.0, overall_loss_limit_pct=0.0,
+                      internal_daily_stop_pct=0.0, internal_overall_stop_pct=0.0)
+free = simulate_risk(res.equity, no_rules)
+print("with rules   : final %.2f | worst daily %.2f%% | worst overall %.2f%%" % (
+    out["final_equity"], out["worst_daily_loss_pct"], out["worst_overall_dd_pct"]))
+print("without rules: final %.2f | worst daily %.2f%% | worst overall %.2f%%" % (
+    free["final_equity"], free["worst_daily_loss_pct"], free["worst_overall_dd_pct"]))
+"""),
+    code("""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+eq = res.equity.copy(); eq["time"] = pd.to_datetime(eq["time"], utc=True)
+fig, ax = plt.subplots(figsize=(12, 4.5))
+ax.plot(eq["time"], eq["equity"], lw=0.9, label="equity")
+ax.axhline(risk_cfg.initial_balance, ls="--", color="grey", lw=0.8)
+ax.axhline(risk_cfg.initial_balance * (1 - risk_cfg.overall_loss_limit_pct), color="red", ls=":", lw=1.2, label="firm overall limit (-8%)")
+ax.axhline(risk_cfg.initial_balance * (1 - risk_cfg.internal_overall_stop_pct), color="orange", ls=":", lw=1.2, label="internal overall stop (-4%)")
+if out["overall_breach"]:
+    t = pd.Timestamp(out["overall_breach"]["time"])
+    ax.axvline(t, color="black", lw=1)
+    ax.annotate("locked %s" % str(t)[:16], (t, risk_cfg.initial_balance), fontsize=8, rotation=90, va="bottom")
+ax.set_title("Equity against the prop-firm lines (rules applied, trading stops at the lock)")
+ax.legend(fontsize=8)
+plt.tight_layout()
+plt.savefig("reports/stage5_risk.png", dpi=110)
+plt.show()
+print("saved reports/stage5_risk.png")
+"""),
+    md("""
+## Stage 5 result
+
+With the specified strategy and the specified risk budget, the internal daily
+stop fires on the first volatile day and the internal overall stop (4%) a few
+days later, so the account is effectively dead within the first week of the
+out-of-sample block. The firm's own 8% line is never reached only because
+this project's internal 4% line stops it first.
+
+That is what a 0.25%-risk-per-trade strategy with a losing edge does to a
+5,000 USD account: the risk rules are not the problem, they are the thing
+that keeps the loss bounded. No tuning of the risk rules can make a negative
+expectancy positive.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4)):
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5)):
         with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
             json.dump(notebook(cells), fh, indent=1)
             fh.write("\n")
