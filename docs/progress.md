@@ -1,5 +1,58 @@
 # Progress log
 
+## Stage 5 - FundedNext risk simulation (complete)
+
+Built:
+* `src/risk_manager.py` - configurable trading-day reset (hour + IANA
+  timezone), daily and overall loss locks measured on equity so floating P/L
+  counts, internal stops tighter than the firm's, a breach log with time,
+  equity and threshold, and `simulate_risk()` which stops the curve at the
+  lock the way a real account would.
+* `configs/base.json` risk block: 5,000 USD, 4% daily, 8% overall, 1% and 4%
+  internal stops, reset 00:00 UTC. These are simulation inputs, not a claim
+  about FundedNext's current terms.
+* `scripts/run_risk_simulation.py` -> `reports/stage5_risk.json`.
+* `tests/test_risk_manager.py` - 8 tests.
+* `notebooks/05_risk_simulation.ipynb`.
+
+Result on the stage-4 out-of-sample equity curve:
+* internal daily stop: 2024-05-17, then again 2024-05-22 12:30 UTC (equity 4,821.27)
+* internal overall stop (4%): 2024-05-22 19:15 UTC, equity 4,797.55
+* worst daily loss 1.82%, worst overall drawdown 4.05%, 2 breaches
+* the firm's 8% line is never reached because the 4% internal line stops first
+* same trades with no rules at all: 2,189.67 (-56.2%), worst daily 2.18%
+
+So the strategy would be shut down within five trading days of the
+out-of-sample block starting. The risk rules bound the loss; they cannot turn
+a negative expectancy positive.
+
+## Stage 4 - backtesting engine (complete)
+
+Built:
+* `src/backtester.py` - event-driven M15 loop: next-bar execution on completed
+  candles, bid/ask spread, per-side slippage, per-lot commission, optional
+  swap (defaults to zero and says so), 0.25% risk sizing with lot rounding,
+  one position, SL 2 ATR / TP 3 ATR, conservative same-candle resolution
+  (stop assumed first), gap fills at the open, session and spread filters,
+  mark-to-market equity, end-of-data close.
+* `src/metrics.py` - net profit, return, win rate, profit factor, Sharpe,
+  Sortino, max drawdown, expectancy, R multiples, per-direction split,
+  consecutive losses, cost totals.
+* `scripts/run_backtest.py` -> `reports/stage4_*` (json, trades, equity).
+* `tests/test_backtester.py` - 13 tests.
+* `notebooks/04_backtest.ipynb`.
+
+Result on the untouched out-of-sample block (2024-05-15 to 2025-12-31, 38,529 bars):
+* at the specified 0.60 threshold: **0 trades** (the model never clears it)
+* trading every signal: 1,451 trades, 2,189.67 final balance (-56.2%), win rate
+  31.6%, profit factor 0.61, expectancy -1.94 USD/trade, average -0.23 R,
+  max drawdown 56.5%, 18 consecutive losses at worst
+* gross PnL is **-2,685.86 before commission**, so the direction is wrong, not
+  just the costs; shorts lost 2,008 in a market that rallied from ~2,400 to ~4,300
+* 6,105 signals could not be sized: on a 5,000 USD account, 0.25% risk is
+  12.50 USD and the 0.01-lot minimum risks 2 USD per 1 USD of ATR, so once ATR
+  is above 6.25 USD the trade does not fit the risk budget (20.4% of bars)
+
 ## Stage 3 - baseline model (code and numbers done, notebook pending)
 
 Built:
