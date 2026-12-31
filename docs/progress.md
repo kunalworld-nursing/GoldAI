@@ -1,5 +1,66 @@
 # Progress log
 
+## Stage 10 - documentation and final validation (complete)
+
+* `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,
+  the 2023 data gap, the minimum-lot problem, prop-firm rules as inputs, the
+  absent edge, and the list of things never validated.
+* `README.md` - status, layout, how to run on Kaggle or locally, and the
+  headline result stated up front instead of buried.
+* Final test run: 66 tests passing. Final push records the commit for every
+  artefact in the repository.
+
+## Stage 9 - MQL5 integration and parity (complete, MQL5 side uncompiled)
+
+Built:
+* `src/mql5_reference.py` - the six features re-implemented MQL5-style (arrays,
+  forward loop, SMA-seeded EMA, Wilder ATR, Wilder RSI, completed bars only).
+* `mql5/GoldAI_Features.mqh` - the same logic in MQL5.
+* `mql5/GoldAI_ParityDump.mq5` - dumps the last N completed bars' features to CSV.
+* `mql5/GoldAI_OnnxEA.mq5` - ONNX inference and order skeleton, trading
+  disabled by default, with the model contract in the header comment.
+* `scripts/check_mql5_parity.py` -> `reports/mql5_parity.json`.
+* `docs/mql5_parity.md` - the protocol, the indexing convention, and the four
+  usual causes of a mismatch.
+* `tests/test_mql5_reference.py` - 6 tests.
+
+Result: the two Python implementations agree **exactly** on all 256,953 bars
+(max absolute difference 0.0). The terminal check reports `not_run`: the MQL5
+files have never been compiled and no MT5 dump exists. Nothing in this project
+claims the EA compiles or that a Python backtest validates MQL5 execution.
+
+## Stage 8 - ONNX export and verification (complete)
+
+Built:
+* `src/onnx_export.py` - export with ZipMap off so probabilities are a plain
+  `[N,3]` tensor, graph inspection that reads the real input/output names,
+  dtypes and shapes, onnxruntime parity against scikit-learn, a metadata JSON
+  model card, and MQL5 test vectors.
+* `scripts/export_onnx.py` -> `models/goldai_xauusd_m15.onnx`,
+  `..._metadata.json`, `..._test_vectors.json`.
+* `tests/test_onnx_export.py` - 6 tests.
+
+Result: input `features` float32 `[?,6]`, outputs `label` int64 `[?]` and
+`probabilities` float32 `[?,3]`, class order SELL, HOLD, BUY. Parity against
+scikit-learn on 500 real rows: maximum absolute difference 4e-8. The `[1,6]`
+single-row call returns `[1,3]`.
+
+## Stage 7 - performance report (complete)
+
+Built:
+* `src/report.py` - `metrics.json`, `report.md`, equity/daily/monthly/trades
+  CSVs and three charts from any equity curve and trade list; account summary,
+  Sharpe, Sortino, Calmar, trade statistics, long/short split, costs, exit
+  reasons, embedded risk summary.
+* `scripts/make_report.py`, `tests/test_report.py` (5 tests),
+  `notebooks/07_performance_report.ipynb`.
+
+Result on the walk-forward run: -85.0% return, -85.4% max drawdown, Sharpe
+-5.78, Sortino -2.32, Calmar -1.00, 2,052 trades, win rate 28.8%, profit
+factor 0.47, expectancy -2.07 USD, average holding time 2.45 hours, costs
+1,428.20 USD (commission 270.20), long -1,823.28 / short -2,428.02, 4 positive
+months out of 80.
+
 ## Stage 6 - walk-forward and out-of-sample (complete)
 
 Built:
