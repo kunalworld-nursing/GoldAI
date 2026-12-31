@@ -492,6 +492,7 @@ import numpy, pandas, sklearn, matplotlib
 print("numpy", numpy.__version__, "| pandas", pandas.__version__, "| sklearn", sklearn.__version__)
 """),
     code("""
+import pandas as pd
 from src.config import load_config
 from src import data_loader as dl, labeling as lb, model as md, backtester as bt, indicators as ind
 
@@ -560,7 +561,7 @@ period when gold rose from roughly 2,400 to 4,300."""),
     code("""
 risk_budget = config0.initial_balance * config0.risk_per_trade
 min_risk = config0.sl_atr * config0.contract_size * config0.min_lot      # 0.01 lot = 1 oz
-max_atr_tradeable = risk_budget / (config0.sl_atr * config0.contract_size)
+max_atr_tradeable = risk_budget / (config0.sl_atr * config0.contract_size * config0.min_lot)
 print("risk budget per trade: %.2f USD" % risk_budget)
 print("risk of the smallest allowed position (0.01 lot) at 2 ATR: %.2f USD per 1 USD of ATR" % min_risk)
 print("largest ATR that still fits the budget: %.2f USD" % max_atr_tradeable)
@@ -571,8 +572,8 @@ print("signals skipped because the minimum lot would exceed the risk budget:", r
     md("""This is a real constraint, not a quirk: on a 5,000 USD account, 0.25% risk is
 12.50 USD, and the smallest trade FundedNext allows (0.01 lot = 1 oz) risks
 2 USD per 1 USD of ATR - so once ATR is above 6.25 USD the strategy cannot be
-traded at 0.25% risk at all. In 2024-2025 gold's ATR sat above that most of
-the time."""),
+traded at 0.25% risk at all. That happened on 20.4% of the out-of-sample bars,
+which is why 6,105 of the signals could not be sized."""),
     code("""
 import matplotlib
 matplotlib.use("Agg")
