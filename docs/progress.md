@@ -18,3 +18,12 @@ Result on real data (HistData XAUUSD M1, 2015-2025):
 * 128,675 missing bars, all explained as weekend/holiday (581 gaps) or
   session breaks (2,817 gaps); 13 intraday holes.
 * Price range 1046.38 - 4549.72.
+* Coverage check: 5 months below 85% of the median bars-per-day, all inside
+  March-July 2023 (see `docs/data_sources.md`).
+
+Kaggle run: notebook `notebooks/01_data_import.ipynb` imported into
+https://www.kaggle.com/code/ksahil07/notebooka27c7a6d1b and executed with
+"Save & Run All (Commit)": 122.9 s, successful, 64 output files, identical
+numbers to the local run (3,844,807 rows read, 256,953 M15 bars).
+
+Tests: 10 passed (`python -m pytest tests -q`).

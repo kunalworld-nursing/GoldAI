@@ -56,6 +56,8 @@ class QualityReport:
     intraday_missing_gaps: int = 0
     largest_gaps: List[dict] = field(default_factory=list)
     bars_by_weekday: dict = field(default_factory=dict)
+    low_coverage_months: List[dict] = field(default_factory=list)
+    monthly_bars: List[dict] = field(default_factory=list)
     price_min: Optional[float] = None
     price_max: Optional[float] = None
     warnings: List[str] = field(default_factory=list)
@@ -293,6 +295,44 @@ def detect_gaps(df: pd.DataFrame, bar_minutes: int = 15, top_n: int = 10) -> dic
     }
 
 
+def monthly_coverage(bars: pd.DataFrame, min_ratio: float = 0.85) -> Tuple[List[dict], List[dict]]:
+    """Monthly bar counts plus the months that look under-populated.
+
+    The baseline is the median bars-per-trading-day across all months, so the
+    check needs no external trading calendar.  Months below ``min_ratio`` of
+    that median are flagged.  A quiet December (holidays) sits around 0.8-0.85
+    and stays unflagged; a genuinely thin data patch falls well below it.
+    Nothing is ever repaired or filled - the months are only reported.
+    """
+    if bars.empty:
+        return [], []
+    df = pd.DataFrame({"time": pd.to_datetime(bars["time"], utc=True)})
+    df["month"] = df["time"].dt.strftime("%Y-%m")
+    df["day"] = df["time"].dt.strftime("%Y-%m-%d")
+    table = []
+    for month, group in df.groupby("month"):
+        days = group["day"].nunique()
+        table.append(
+            {
+                "month": month,
+                "bars": int(len(group)),
+                "trading_days": int(days),
+                "bars_per_day": round(len(group) / days, 1) if days else 0.0,
+            }
+        )
+    per_day = [row["bars_per_day"] for row in table if row["bars_per_day"] > 0]
+    if not per_day:
+        return table, []
+    median = float(np.median(per_day))
+    flagged = []
+    for row in table:
+        ratio = row["bars_per_day"] / median if median else 0.0
+        row["coverage"] = round(ratio, 3)
+        if ratio < min_ratio:
+            flagged.append(row)
+    return table, sorted(flagged, key=lambda r: r["coverage"])
+
+
 # --------------------------------------------------------------------------
 # End-to-end dataset build
 # --------------------------------------------------------------------------
@@ -342,6 +382,13 @@ def build_m15_dataset(
         weekend_bars = int(
             bars["time"].dt.dayofweek.isin([5, 6]).sum()
         )
+        rep.monthly_bars, rep.low_coverage_months = monthly_coverage(bars)
+        if rep.low_coverage_months:
+            rep.warnings.append(
+                f"{len(rep.low_coverage_months)} month(s) below 85% of the median "
+                f"bars-per-day, worst {rep.low_coverage_months[0]['month']} at "
+                f"{rep.low_coverage_months[0]['coverage']:.0%} of median"
+            )
         if weekend_bars > 0.02 * len(bars):
             rep.warnings.append(
                 f"{weekend_bars} bars fall on Saturday/Sunday; check the source timezone offset"

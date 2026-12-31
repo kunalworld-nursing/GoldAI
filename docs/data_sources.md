@@ -30,7 +30,21 @@ stops.
 ### Coverage used here
 
 2015-01-01 to 2025-12-31: 3,844,387 M1 bars in, 256,953 M15 bars out.
-See `reports/data_quality.json` for the full quality report.
+See `reports/data_quality.json` for the full quality report, which now also
+carries a month-by-month table (`monthly_bars`).
+
+### Known data gap: March-July 2023
+
+The report flags five months whose bars-per-day falls below 85% of the
+dataset median: 2023-03 (77%), 2023-04 (83%), 2023-05 (82%), 2023-06 (82%)
+and 2023-07 (80%). The missing bars are concentrated in the London/New York
+hours (10:00-21:00 UTC), where those months hold roughly 780 bars per hour
+against ~1,030 in every other year. HistData's 2023 file is therefore
+incomplete in the most liquid session.
+
+This is reported, not repaired: no bar is interpolated. Later stages either
+exclude 2023 from the research window or weight it accordingly, and any
+walk-forward window that lands inside 2023 has to be read with that in mind.
 
 ## Alternatives if HistData is unavailable
 
