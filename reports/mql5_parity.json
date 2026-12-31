@@ -1,0 +1,45 @@
+{
+  "reference_vs_vectorised": {
+    "rows": 256953,
+    "features": {
+      "ret1": {
+        "compared": 256952,
+        "max_abs_diff": 0.0,
+        "first_index": 1
+      },
+      "ret3": {
+        "compared": 256950,
+        "max_abs_diff": 0.0,
+        "first_index": 3
+      },
+      "ema_gap": {
+        "compared": 256904,
+        "max_abs_diff": 0.0,
+        "first_index": 49
+      },
+      "rsi_centered": {
+        "compared": 256940,
+        "max_abs_diff": 0.0,
+        "first_index": 13
+      },
+      "atr_pct": {
+        "compared": 256940,
+        "max_abs_diff": 0.0,
+        "first_index": 13
+      },
+      "body_atr": {
+        "compared": 256940,
+        "max_abs_diff": 0.0,
+        "first_index": 13
+      }
+    },
+    "max_abs_diff": 0.0,
+    "tolerance": 1e-09,
+    "passed": true
+  },
+  "mql5_terminal": {
+    "status": "not_run",
+    "reason": "no MetaTrader 5 dump supplied; compile mql5/GoldAI_ParityDump.mq5, run it on the broker feed and pass the CSV with --mql5-dump"
+  },
+  "tolerance_note": "The reference check uses 1e-9 (same arithmetic, different loop order). The terminal check uses 1e-6 because MT5 prints 10 decimals and its price feed may differ from HistData's."
+}
