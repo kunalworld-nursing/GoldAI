@@ -1,0 +1,237 @@
+{
+  "folds": [
+    {
+      "fold": 1,
+      "train_rows": 102757,
+      "test_rows": 25690,
+      "train_range": [
+        "2015-01-02 11:15:00+00:00",
+        "2019-05-08 06:15:00+00:00"
+      ],
+      "test_range": [
+        "2019-05-08 07:15:00+00:00",
+        "2020-06-09 09:45:00+00:00"
+      ],
+      "trades": 1319,
+      "net_profit": -3478.66,
+      "return_pct": -69.573,
+      "win_rate": 0.2896,
+      "profit_factor": 0.462,
+      "expectancy": -2.64,
+      "max_drawdown_pct": -70.112,
+      "start_balance": 5000.0,
+      "end_balance": 1521.34,
+      "skipped_lot": 99
+    },
+    {
+      "fold": 2,
+      "train_rows": 128447,
+      "test_rows": 25690,
+      "train_range": [
+        "2015-01-02 11:15:00+00:00",
+        "2020-06-09 09:00:00+00:00"
+      ],
+      "test_range": [
+        "2020-06-09 10:00:00+00:00",
+        "2021-07-13 15:45:00+00:00"
+      ],
+      "trades": 417,
+      "net_profit": -449.21,
+      "return_pct": -29.527,
+      "win_rate": 0.2974,
+      "profit_factor": 0.544,
+      "expectancy": -1.08,
+      "max_drawdown_pct": -30.894,
+      "start_balance": 1521.34,
+      "end_balance": 1072.13,
+      "skipped_lot": 8117
+    },
+    {
+      "fold": 3,
+      "train_rows": 154137,
+      "test_rows": 25690,
+      "train_range": [
+        "2015-01-02 11:15:00+00:00",
+        "2021-07-13 15:00:00+00:00"
+      ],
+      "test_range": [
+        "2021-07-13 16:00:00+00:00",
+        "2022-08-12 01:45:00+00:00"
+      ],
+      "trades": 209,
+      "net_profit": -246.88,
+      "return_pct": -23.027,
+      "win_rate": 0.244,
+      "profit_factor": 0.39,
+      "expectancy": -1.18,
+      "max_drawdown_pct": -23.418,
+      "start_balance": 1072.13,
+      "end_balance": 825.25,
+      "skipped_lot": 14998
+    },
+    {
+      "fold": 4,
+      "train_rows": 179827,
+      "test_rows": 25690,
+      "train_range": [
+        "2015-01-02 11:15:00+00:00",
+        "2022-08-12 01:00:00+00:00"
+      ],
+      "test_range": [
+        "2022-08-12 02:00:00+00:00",
+        "2023-10-27 09:45:00+00:00"
+      ],
+      "trades": 97,
+      "net_profit": -87.32,
+      "return_pct": -10.581,
+      "win_rate": 0.268,
+      "profit_factor": 0.428,
+      "expectancy": -0.9,
+      "max_drawdown_pct": -10.691,
+      "start_balance": 825.25,
+      "end_balance": 737.93,
+      "skipped_lot": 17446
+    },
+    {
+      "fold": 5,
+      "train_rows": 205517,
+      "test_rows": 25690,
+      "train_range": [
+        "2015-01-02 11:15:00+00:00",
+        "2023-10-27 09:00:00+00:00"
+      ],
+      "test_range": [
+        "2023-10-27 10:00:00+00:00",
+        "2024-11-27 20:45:00+00:00"
+      ],
+      "trades": 10,
+      "net_profit": 10.72,
+      "return_pct": 1.453,
+      "win_rate": 0.7,
+      "profit_factor": 2.654,
+      "expectancy": 1.07,
+      "max_drawdown_pct": -0.449,
+      "start_balance": 737.93,
+      "end_balance": 748.65,
+      "skipped_lot": 16863
+    },
+    {
+      "fold": 6,
+      "train_rows": 231207,
+      "test_rows": 25691,
+      "train_range": [
+        "2015-01-02 11:15:00+00:00",
+        "2024-11-27 20:00:00+00:00"
+      ],
+      "test_range": [
+        "2024-11-27 21:00:00+00:00",
+        "2025-12-31 21:00:00+00:00"
+      ],
+      "trades": 0,
+      "net_profit": 0.0,
+      "return_pct": 0.0,
+      "win_rate": null,
+      "profit_factor": null,
+      "expectancy": null,
+      "max_drawdown_pct": 0.0,
+      "start_balance": 748.65,
+      "end_balance": 748.65,
+      "skipped_lot": 10684
+    }
+  ],
+  "overall": {
+    "initial_balance": 5000.0,
+    "final_balance": 748.65,
+    "net_profit": -4251.35,
+    "net_return_pct": -85.027,
+    "bars": 154141,
+    "bars_per_year_factor": 24960,
+    "sharpe": -5.775,
+    "sortino": -2.316,
+    "max_drawdown_pct": -85.382,
+    "max_drawdown_abs": 4290.68,
+    "trades": 2052,
+    "win_rate": 0.2875,
+    "profit_factor": 0.47,
+    "avg_win": 6.39,
+    "avg_loss": -5.48,
+    "expectancy_per_trade": -2.07,
+    "avg_bars_held": 9.8,
+    "long_trades": 1043,
+    "short_trades": 1009,
+    "long_pnl": -1823.28,
+    "short_pnl": -2428.02,
+    "long_win_rate": 0.2819,
+    "short_win_rate": 0.2934,
+    "max_consecutive_losses": 20,
+    "total_costs": 1428.2,
+    "avg_r_multiple": -0.369,
+    "exit_reasons": {
+      "stop": 1246,
+      "target": 573,
+      "gap_stop": 212,
+      "gap_target": 17,
+      "stop_same_bar": 4
+    }
+  },
+  "risk": {
+    "config": {
+      "initial_balance": 5000.0,
+      "daily_loss_limit_pct": 0.04,
+      "overall_loss_limit_pct": 0.08,
+      "internal_daily_stop_pct": 0.01,
+      "internal_overall_stop_pct": 0.04,
+      "max_positions": 1,
+      "min_risk_per_trade": 0.001,
+      "max_risk_per_trade": 0.005,
+      "reset_hour_local": 0,
+      "reset_timezone": "UTC",
+      "max_daily_loss_abs": null
+    },
+    "initial_balance": 5000.0,
+    "overall_floor": 4600.0,
+    "internal_overall_floor": 4800.0,
+    "bars": 154141,
+    "trading_days": 2054,
+    "days_locked": 2,
+    "first_locked_day": "2019-05-08",
+    "locked_days_sample": [
+      "2019-05-08",
+      "2019-05-13"
+    ],
+    "overall_breach": {
+      "time": "2019-05-13 18:15:00+00:00",
+      "equity": 4799.58,
+      "kind": "internal_overall_stop"
+    },
+    "worst_daily_loss_pct": -2.795,
+    "worst_overall_dd_pct": -4.008,
+    "breach_count": 2,
+    "breaches": [
+      {
+        "time": "2019-05-13 07:30:00+00:00",
+        "day": "2019-05-13",
+        "kind": "internal_daily_stop",
+        "equity": 4887.05,
+        "threshold": 4888.19,
+        "day_start_equity": 4937.57
+      },
+      {
+        "time": "2019-05-13 18:15:00+00:00",
+        "day": "2019-05-13",
+        "kind": "internal_overall_stop",
+        "equity": 4799.58,
+        "threshold": 4800.0,
+        "day_start_equity": 4937.57
+      }
+    ],
+    "final_equity": 4799.58,
+    "cut_at_overall_lock": true
+  },
+  "settings": {
+    "folds": 6,
+    "threshold": 0.0,
+    "purge": 3,
+    "train_frac_start": 0.4
+  }
+}

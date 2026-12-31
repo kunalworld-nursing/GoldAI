@@ -752,9 +752,139 @@ expectancy positive.
 ]
 
 
+
+STAGE6 = [
+    md("""
+# GoldAI - Stage 6: walk-forward and out-of-sample evaluation
+
+Six expanding-window folds from 2019 to 2025. Each fold trains on everything
+before it and trades only the block after it, with a purge gap of three bars
+at the boundary. Equity compounds from fold to fold and the prop-firm risk
+rules run over the whole concatenated curve.
+
+This is the test that decides whether stage 4's loss was one bad period or
+the strategy itself.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import numpy as np, pandas as pd
+from src.config import load_config
+from src import data_loader as dl, labeling as lb, model as md, backtester as bt, indicators as ind, metrics as mt
+from src.risk_manager import RiskConfig, simulate_risk
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+data, _ = lb.build_supervised_dataset(bars, horizon=cfg["labels"]["horizon"],
+                                      atr_threshold=cfg["labels"]["atr_threshold"])
+atr_map = pd.Series(ind.atr(bars["high"], bars["low"], bars["close"], 14).to_numpy(),
+                    index=pd.to_datetime(bars["time"], utc=True))
+print(len(data), "usable rows |", data["time"].iloc[0], "->", data["time"].iloc[-1])
+"""),
+    code("""
+bcfg = dict(cfg.get("backtest", {})); bcfg["bar_minutes"] = cfg["data"]["bar_minutes"]
+bcfg["probability_threshold"] = 0.0          # trade every signal
+X = data[md.FEATURE_ORDER].to_numpy(float); y = data["label"].to_numpy(int)
+n = len(data); start = int(n * 0.4); folds = 6; fold_size = (n - start) // folds
+purge = cfg["labels"]["horizon"]
+balance = float(cfg["backtest"]["initial_balance"])
+rows, eq_parts, trade_parts = [], [], []
+
+for k in range(folds):
+    ts, te = start + k * fold_size, (start + (k + 1) * fold_size if k < folds - 1 else n)
+    tr = np.arange(0, ts - purge); te_idx = np.arange(ts, te)
+    pipe = md.make_pipeline(random_seed=cfg["model"]["random_seed"]); pipe.fit(X[tr], y[tr])
+    test = data.iloc[te_idx].reset_index(drop=True)
+    proba = md._proba_frame(pipe, test[md.FEATURE_ORDER].to_numpy(float))
+    atr_test = atr_map.reindex(pd.to_datetime(test["time"], utc=True)).to_numpy()
+    sig = bt.make_signals(test, proba, atr_test, 0.0)
+    fb = bars[bars["time"].isin(set(pd.to_datetime(test["time"], utc=True)))].reset_index(drop=True)
+    res = bt.run_backtest(fb, sig, bt.BacktestConfig(**{**bcfg, "initial_balance": balance}))
+    if len(res.equity): eq_parts.append(res.equity)
+    if len(res.trades): trade_parts.append(res.trades)
+    balance = res.metrics["final_balance"]
+    rows.append({"fold": k+1, "test_from": str(test["time"].iloc[0])[:10], "test_to": str(test["time"].iloc[-1])[:10],
+                 "trades": res.metrics["trades"], "return_pct": res.metrics["net_return_pct"],
+                 "win_rate": res.metrics["win_rate"], "profit_factor": res.metrics["profit_factor"],
+                 "end_balance": balance})
+print(pd.DataFrame(rows).to_string(index=False))
+"""),
+    code("""
+equity = pd.concat(eq_parts, ignore_index=True)
+trades = pd.concat(trade_parts, ignore_index=True) if trade_parts else pd.DataFrame()
+overall = mt.compute_metrics(equity, trades, cfg["backtest"]["initial_balance"], cfg["data"]["bar_minutes"])
+print(pd.Series({k: overall[k] for k in ("initial_balance","final_balance","net_profit","net_return_pct",
+      "trades","win_rate","profit_factor","max_drawdown_pct","expectancy_per_trade","avg_r_multiple")}).to_string())
+"""),
+    code("""
+rcfg = dict(cfg["risk"]); rcfg.setdefault("initial_balance", cfg["backtest"]["initial_balance"])
+risk = simulate_risk(equity, RiskConfig(**rcfg))
+print(pd.Series({k: risk[k] for k in ("trading_days","days_locked","first_locked_day",
+      "worst_daily_loss_pct","worst_overall_dd_pct","final_equity")}).to_string())
+print("overall breach:", risk["overall_breach"])
+"""),
+    code("""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+eq = equity.copy(); eq["time"] = pd.to_datetime(eq["time"], utc=True)
+fig, ax = plt.subplots(2, 1, figsize=(12, 7), sharex=True)
+ax[0].plot(eq["time"], eq["equity"], lw=0.9)
+ax[0].axhline(cfg["backtest"]["initial_balance"], ls="--", color="grey", lw=0.8)
+ax[0].set_title("Walk-forward equity, six folds, 2019-2025 (compounded)")
+ax[0].set_ylabel("equity (USD)")
+dd = eq["equity"] / eq["equity"].cummax() - 1
+ax[1].fill_between(eq["time"], dd * 100, 0, color="red", alpha=0.4)
+ax[1].set_title("Drawdown (max %.1f%%)" % overall["max_drawdown_pct"])
+ax[1].set_ylabel("%")
+plt.tight_layout()
+plt.savefig("reports/stage6_walkforward.png", dpi=110)
+plt.show()
+print("saved reports/stage6_walkforward.png")
+"""),
+    md("""
+## Stage 6 result
+
+Five of six folds lose money. Fold 1 loses 69.6%, fold 2 loses 29.5%, fold 3
+loses 23.0%, fold 4 loses 10.6%, fold 5 gains 1.5% and fold 6 takes no trades
+because the balance no longer supports the minimum lot. Compounded over the
+whole walk-forward the account goes from 5,000 to 748.65, an 85% loss on 2,052
+trades with a 28.8% win rate and a profit factor of 0.47.
+
+Under the prop-firm rules the internal overall stop fires on 2019-05-13, five
+days into the first fold.
+
+So this is not one bad period and it is not the cost model: the signal is
+consistently wrong out of sample across six and a half years.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5)):
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5), ("06_walkforward", STAGE6)):
         with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
             json.dump(notebook(cells), fh, indent=1)
             fh.write("\n")
