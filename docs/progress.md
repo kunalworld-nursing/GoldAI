@@ -1,5 +1,29 @@
 # Progress log
 
+## Stage 2 - indicators, features and labels (complete)
+
+Built:
+* `src/indicators.py` - SMA-seeded EMA, Wilder ATR and Wilder RSI, written to
+  match MQL5 (`iMA MODE_EMA`, `iATR`, `iRSI`) rather than pandas' `ewm`.
+* `src/features.py` - the six features in the specified order: ret1, ret3,
+  ema_gap, rsi_centered, atr_pct, body_atr; plus `drop_warmup` (counts what it
+  drops) and `feature_matrix` (dense float64, the ONNX input shape).
+* `src/labeling.py` - movement_atr labels with configurable horizon and ATR
+  threshold; unlabelled tail dropped, never filled.
+* `tests/test_indicators_features_labels.py` - 11 tests, including a
+  look-ahead test that rebuilds the features on a truncated history and
+  requires byte-identical values for the overlapping rows.
+* `notebooks/02_features_labels.ipynb` - Kaggle notebook for this stage.
+
+Result on real data (256,953 M15 bars):
+* 256,901 usable rows; 49 warm-up bars and 3 unlabelled tail bars dropped.
+* Class mix: SELL 50,248 (19.6%), HOLD 154,026 (60.0%), BUY 52,627 (20.5%).
+* MQL5-style EMA vs pandas `ewm` EMA: max difference 0.14 USD at bar 19,
+  0.0023 USD after bar 60 - small on gold, but it is exactly the kind of
+  drift that breaks Python/MQL5 parity, so the seeded version is used.
+
+Tests: 21 passed (`python -m pytest tests -q`).
+
 ## Stage 1 - data import and validation (complete)
 
 Built:

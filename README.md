@@ -60,7 +60,7 @@ and alternatives are in `docs/data_sources.md`.
 | Stage | Scope | Status |
 | --- | --- | --- |
 | 1 | Kaggle notebook, data import and validation | done |
-| 2 | Indicators, features, labels | pending |
+| 2 | Indicators, features, labels | done |
 | 3 | Baseline ML model | pending |
 | 4 | Backtesting engine | pending |
 | 5 | Costs and prop-firm risk controls | pending |
