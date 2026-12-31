@@ -1,5 +1,43 @@
 # Progress log
 
+## Stage 3 - baseline model (code and numbers done, notebook pending)
+
+Built:
+* `src/model.py` - chronological 70/15/15 split with a purge gap of at least
+  the label horizon at each boundary, StandardScaler + balanced multinomial
+  logistic regression, sigmoid calibration on the validation block, per-class
+  metrics, a threshold view, a majority baseline and a momentum baseline, and
+  expanding-window walk-forward validation.
+* `scripts/train_baseline.py` - writes `reports/stage3_baseline.json`.
+* `tests/test_model.py` - 7 tests, including one that corrupts the test block
+  and proves the fitted coefficients do not move (the test set is never
+  fitted on) and one that checks every walk-forward fold is ordered and
+  disjoint.
+
+Result on real data (256,901 rows, purge 3, threshold 0.60):
+
+| block | rows | accuracy | balanced acc | macro F1 | log loss | acted | acted acc |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| validation | 38,535 | 0.3397 | 0.3554 | 0.3230 | 1.0982 | 0.00% | - |
+| test | 38,529 | 0.4279 | 0.3600 | 0.3570 | 1.0837 | 0.01% | 0.50 |
+
+Baselines on the test block: always-HOLD accuracy 0.5888 (balanced accuracy
+0.3333); momentum rule accuracy 0.3776 (balanced accuracy 0.3484).
+Walk-forward balanced accuracy across 5 folds: 0.3616, 0.3748, 0.3594,
+0.3586, 0.3579.
+
+**Honest reading: there is no measurable edge yet.** Balanced accuracy is
+0.36 against 0.33 for chance, log loss is essentially the uniform value
+(1.0986), and at a 0.60 confidence threshold the model selects almost
+nothing. After sigmoid calibration the model collapses towards always-HOLD:
+test accuracy 0.5888 equals the majority baseline and balanced accuracy falls
+to 0.3333. These six features, at M15 with a 3-bar horizon, do not separate
+the three classes. That is a finding, not a failure to be papered over: the
+backtester in stage 4 will price it, and any later improvement has to beat
+these numbers out of sample.
+
+Tests: 28 passed (`python -m pytest tests -q`).
+
 ## Stage 2 - indicators, features and labels (complete)
 
 Built:

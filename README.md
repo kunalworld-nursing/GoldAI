@@ -61,7 +61,7 @@ and alternatives are in `docs/data_sources.md`.
 | --- | --- | --- |
 | 1 | Kaggle notebook, data import and validation | done |
 | 2 | Indicators, features, labels | done |
-| 3 | Baseline ML model | pending |
+| 3 | Baseline ML model | done (no measurable edge - see docs/progress.md) |
 | 4 | Backtesting engine | pending |
 | 5 | Costs and prop-firm risk controls | pending |
 | 6 | Walk-forward and out-of-sample tests | pending |
