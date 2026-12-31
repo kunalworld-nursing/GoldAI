@@ -22,7 +22,7 @@ Result on real data (HistData XAUUSD M1, 2015-2025):
   March-July 2023 (see `docs/data_sources.md`).
 
 Kaggle run: notebook `notebooks/01_data_import.ipynb` imported into
-https://www.kaggle.com/code/ksahil07/notebooka27c7a6d1b and executed with
+https://www.kaggle.com/code/ksahil07/goldai-stage-1-xauusd-m15-data-import and executed with
 "Save & Run All (Commit)": 122.9 s, successful, 64 output files, identical
 numbers to the local run (3,844,807 rows read, 256,953 M15 bars).
 

@@ -18,7 +18,7 @@ outputs saved.
 
 1. Open `notebooks/01_data_import.ipynb` in Kaggle (File -> Import Notebook),
    or open the live copy:
-   https://www.kaggle.com/code/ksahil07/notebooka27c7a6d1b
+   https://www.kaggle.com/code/ksahil07/goldai-stage-1-xauusd-m15-data-import
 2. Turn **Internet on** in the notebook settings (needed to download data).
 3. Run all cells. The notebook downloads free XAUUSD M1 history, validates
    it, resamples to M15 and prints the data-quality report.
