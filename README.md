@@ -64,7 +64,7 @@ and alternatives are in `docs/data_sources.md`.
 | 3 | Baseline ML model | done (no measurable edge - see docs/progress.md) |
 | 4 | Backtesting engine | done |
 | 5 | Costs and prop-firm risk controls | done |
-| 6 | Walk-forward and out-of-sample tests | pending |
+| 6 | Walk-forward and out-of-sample tests | done |
 | 7 | Performance reports and charts | pending |
 | 8 | ONNX export and verification | pending |
 | 9 | MQL5 integration and parity tests | pending |

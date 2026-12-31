@@ -1,5 +1,33 @@
 # Progress log
 
+## Stage 6 - walk-forward and out-of-sample (complete)
+
+Built:
+* `scripts/run_walkforward.py` - six expanding-window folds from 2019 to 2025,
+  purge of three bars at each boundary, equity compounding fold to fold, the
+  prop-firm risk rules run over the concatenated curve.
+* `reports/stage6_walkforward.json` (+ trades and equity CSVs).
+* `notebooks/06_walkforward.ipynb`.
+
+Result (every signal traded, no confidence filter):
+
+| fold | test window | trades | return | win rate | profit factor | balance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2019-05-08 .. 2020-06-09 | 1,319 | -69.6% | 0.290 | 0.46 | 1,521.34 |
+| 2 | 2020-06-09 .. 2021-07-13 | 417 | -29.5% | 0.297 | 0.54 | 1,072.13 |
+| 3 | 2021-07-13 .. 2022-08-12 | 209 | -23.0% | 0.244 | 0.39 | 825.25 |
+| 4 | 2022-08-12 .. 2023-10-27 | 97 | -10.6% | 0.268 | 0.43 | 737.93 |
+| 5 | 2023-10-27 .. 2024-11-27 | 10 | +1.5% | 0.700 | 2.65 | 748.65 |
+| 6 | 2024-11-27 .. 2025-12-31 | 0 | 0.0% | - | - | 748.65 |
+
+Compounded: 5,000 -> 748.65 (-85.0%) on 2,052 trades, win rate 28.8%,
+profit factor 0.47, max drawdown 85.4%, expectancy -2.07 USD per trade,
+average -0.37 R. Under the risk rules the internal overall stop fires on
+2019-05-13, five days into the first fold.
+
+Five of six folds lose. This is not one bad period and not the cost model:
+the signal is consistently wrong out of sample across six and a half years.
+
 ## Stage 5 - FundedNext risk simulation (complete)
 
 Built:
