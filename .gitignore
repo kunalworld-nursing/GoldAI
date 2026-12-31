@@ -3,7 +3,7 @@ data/raw/
 data/processed/
 *.zip
 # Generated artefacts
-models/*.onnx
+# the exported ONNX model is tiny and part of the deliverable
 models/*.pkl
 models/*.joblib
 reports/*.png
