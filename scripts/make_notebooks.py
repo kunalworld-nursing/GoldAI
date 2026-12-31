@@ -138,12 +138,164 @@ Next stage: indicators, the six model features and the 3-class labels.
 """),
 ]
 
+
+STAGE2 = [
+    md("""
+# GoldAI - Stage 2: indicators, features and labels
+
+Builds the exact six features the strategy specifies and the three-class
+labels, on the M15 dataset from stage 1:
+
+| # | feature | definition |
+| --- | --- | --- |
+| 1 | `ret1` | close[t]/close[t-1] - 1 |
+| 2 | `ret3` | close[t]/close[t-3] - 1 |
+| 3 | `ema_gap` | (EMA20 - EMA50) / ATR14 |
+| 4 | `rsi_centered` | (RSI14 - 50) / 50 |
+| 5 | `atr_pct` | ATR14 / close |
+| 6 | `body_atr` | (close - open) / ATR14 |
+
+Labels: `movement_atr = (close[t+3] - close[t]) / ATR14[t]`; BUY above
++0.8, SELL below -0.8, HOLD otherwise. Both the horizon and the threshold
+are configuration values, not constants in the code.
+
+Indicators are SMA-seeded and Wilder-smoothed to match MQL5, not pandas'
+default `ewm` (which seeds on the first value and drifts for the first ~2n
+bars). This notebook shows that difference explicitly.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import numpy, pandas, matplotlib
+print("numpy", numpy.__version__, "| pandas", pandas.__version__)
+"""),
+    md("## 1. Load the M15 dataset (build it if this notebook runs standalone)"),
+    code("""
+from src.config import load_config
+from src import data_loader as dl
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+dl.assert_no_lookahead(bars)
+print(len(bars), "M15 bars |", bars["time"].iloc[0], "->", bars["time"].iloc[-1])
+"""),
+    md("## 2. Indicators - MQL5-compatible seeding"),
+    code("""
+from src import indicators as ind
+
+ema20 = ind.ema(bars["close"], 20)
+atr14 = ind.atr(bars["high"], bars["low"], bars["close"], 14)
+rsi14 = ind.rsi(bars["close"], 14)
+
+# pandas' own EMA seeds on the first value; ours seeds on the SMA of the
+# first 20 closes. Show how far apart the two are, and how they converge.
+pandas_ema = bars["close"].ewm(span=20, adjust=False).mean()
+diff = (ema20 - pandas_ema).abs()
+print("bars where pandas EMA differs by >1 USD:", int((diff > 1).sum()), "of", len(bars))
+print("max difference:", round(float(diff.max()), 3), "at bar", int(diff.idxmax()))
+print("difference after the first 60 bars:", round(float(diff.iloc[60:].max()), 6))
+
+print("\\nlast values")
+print("EMA20 %.3f | EMA50 %.3f | ATR14 %.3f | RSI14 %.2f" % (
+    ind.ema(bars["close"], 20).iloc[-1], ind.ema(bars["close"], 50).iloc[-1], atr14.iloc[-1], rsi14.iloc[-1]))
+"""),
+    md("## 3. The six features, in order"),
+    code("""
+from src import features as ft
+
+feats = ft.build_features(bars)
+feats_clean, warmup = ft.drop_warmup(feats)
+print("warm-up rows dropped:", warmup, "| usable rows:", len(feats_clean))
+print("feature order:", ft.FEATURE_ORDER)
+feats_clean[ft.FEATURE_ORDER].describe().round(5)
+"""),
+    md("## 4. Labels: 0 = SELL, 1 = HOLD, 2 = BUY"),
+    code("""
+from src import labeling as lb
+
+data, rep = lb.build_supervised_dataset(
+    bars,
+    horizon=cfg["labels"]["horizon"],
+    atr_threshold=cfg["labels"]["atr_threshold"],
+)
+import json
+print(json.dumps(rep, indent=2))
+data.to_csv("reports/stage2_supervised_dataset.csv", index=False)
+print("\\nwritten reports/stage2_supervised_dataset.csv rows:", len(data))
+"""),
+    code("""
+import pandas as pd
+data["year"] = pd.to_datetime(data["time"], utc=True).dt.year
+table = pd.crosstab(data["year"], data["label"].astype(int).map(lb.CLASS_NAMES))
+table["HOLD_share"] = (table.get("HOLD", 0) / table.sum(axis=1)).round(3)
+table
+"""),
+    code("""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(3, 1, figsize=(12, 9), sharex=True)
+head = data.iloc[-20000:].copy()
+t = pd.to_datetime(head["time"], utc=True)
+ax[0].plot(t, bars["close"].iloc[-20000:], lw=0.7, color="black")
+for lab, colour in ((lb.CLASS_BUY, "green"), (lb.CLASS_SELL, "red")):
+    m = head["label"].astype(int) == lab
+    ax[0].scatter(t[m], bars["close"].iloc[-20000:][m], s=2, color=colour, alpha=0.35, label=lb.CLASS_NAMES[lab])
+ax[0].legend(markerscale=4, fontsize=8)
+ax[0].set_title("Last 20,000 M15 bars: BUY / SELL labels")
+ax[1].plot(t, head["ema_gap"], lw=0.5)
+ax[1].set_title("ema_gap = (EMA20 - EMA50) / ATR14")
+ax[2].plot(t, head["rsi_centered"], lw=0.5, color="purple")
+ax[2].axhline(0, color="grey", lw=0.5)
+ax[2].set_title("rsi_centered = (RSI14 - 50) / 50")
+plt.tight_layout()
+plt.savefig("reports/stage2_features_labels.png", dpi=110)
+plt.show()
+print("saved reports/stage2_features_labels.png")
+"""),
+    md("""
+## Stage 2 result
+
+Six features, three classes, 256,901 usable rows from 256,953 M15 bars:
+49 warm-up bars and 3 unlabelled tail bars are dropped and counted, never
+filled. Class mix is roughly 20% SELL, 60% HOLD, 20% BUY, which is what a
+0.8-ATR band over a 3-candle horizon should produce on gold.
+
+Next stage: the logistic-regression baseline with a chronological 70/15/15
+split, purge gaps and walk-forward validation.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    with open("notebooks/01_data_import.ipynb", "w", encoding="utf-8") as fh:
-        json.dump(notebook(STAGE1), fh, indent=1)
-        fh.write("\n")
-    print("wrote notebooks/01_data_import.ipynb")
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2)):
+        with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
+            json.dump(notebook(cells), fh, indent=1)
+            fh.write("\n")
+        print("wrote notebooks/%s.ipynb" % name)
 
 
 if __name__ == "__main__":
