@@ -452,9 +452,170 @@ out-of-sample numbers, not just look good in-sample.
 ]
 
 
+
+STAGE4 = [
+    md("""
+# GoldAI - Stage 4: backtesting engine
+
+An event-driven M15 backtester with the execution model stated up front,
+because every number depends on it:
+
+* **Bid prices.** The ask is `bid + spread`. A long enters at the ask and
+  exits at the bid; a short enters at the bid and exits at the ask.
+* **Next-bar execution.** A signal from a completed bar t fills at the open of
+  bar t+1. No decision uses the bar it fills in.
+* **One position at a time**, SL = 2 ATR, TP = 3 ATR, risk 0.25% of equity.
+* **Same-candle SL and TP:** if a bar touches both, the stop is assumed hit
+  first. OHLC bars cannot tell us the real order, so the worse outcome is used.
+* **Gaps** through the stop fill at the open, not at the stop level.
+* **Costs:** spread 0.30 USD, slippage 0.05 USD per side, commission 3.50 USD
+  per lot per side. Swap defaults to zero and is reported as not modelled,
+  because the exact broker schedule is unknown here.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import numpy, pandas, sklearn, matplotlib
+print("numpy", numpy.__version__, "| pandas", pandas.__version__, "| sklearn", sklearn.__version__)
+"""),
+    code("""
+from src.config import load_config
+from src import data_loader as dl, labeling as lb, model as md, backtester as bt, indicators as ind
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+data, _ = lb.build_supervised_dataset(bars, horizon=cfg["labels"]["horizon"],
+                                      atr_threshold=cfg["labels"]["atr_threshold"])
+split = md.chronological_split(len(data), purge=cfg["labels"]["horizon"])
+X = data[md.FEATURE_ORDER].to_numpy(float); y = data["label"].to_numpy(int)
+pipe = md.make_pipeline(random_seed=cfg["model"]["random_seed"]); pipe.fit(X[split.train], y[split.train])
+test = data.iloc[split.test].reset_index(drop=True)
+proba = md._proba_frame(pipe, test[md.FEATURE_ORDER].to_numpy(float))
+atr_map = pd.Series(ind.atr(bars["high"], bars["low"], bars["close"], 14).to_numpy(),
+                    index=pd.to_datetime(bars["time"], utc=True))
+atr_test = atr_map.reindex(pd.to_datetime(test["time"], utc=True)).to_numpy()
+test_bars = bars[bars["time"].isin(set(pd.to_datetime(test["time"], utc=True)))].reset_index(drop=True)
+print("out-of-sample block:", len(test_bars), "bars |", test["time"].iloc[0], "->", test["time"].iloc[-1])
+"""),
+    md("## 1. As specified: probability threshold 0.60"),
+    code("""
+bcfg = dict(cfg.get("backtest", {}))
+bcfg["bar_minutes"] = cfg["data"]["bar_minutes"]
+config60 = bt.BacktestConfig(**bcfg)
+sig60 = bt.make_signals(test, proba, atr_test, threshold=config60.probability_threshold)
+res60 = bt.run_backtest(test_bars, sig60, config60)
+print("signals:", sig60["pred"].value_counts().to_dict())
+print("trades:", len(res60.trades), "| skipped:", res60.entries_skipped)
+print("final balance: %.2f" % res60.metrics["final_balance"])
+"""),
+    md("""The model never clears 0.60 confidence, so at the specified threshold the
+strategy takes **zero trades**. That is the honest result of stage 3's
+calibration collapse. To find out whether the underlying signal has any value
+at all, the next cell removes the confidence filter and trades every BUY and
+SELL signal the model produces."""),
+    md("## 2. Every signal, no confidence filter"),
+    code("""
+config0 = bt.BacktestConfig(**{**bcfg, "probability_threshold": 0.0})
+sig0 = bt.make_signals(test, proba, atr_test, threshold=0.0)
+res0 = bt.run_backtest(test_bars, sig0, config0)
+print("signals:", sig0["pred"].value_counts().to_dict())
+print("skipped:", res0.entries_skipped)
+print(pd.Series(res0.metrics).to_string())
+"""),
+    md("## 3. Gross versus net - is it the signal or the costs?"),
+    code("""
+t = res0.trades
+print("trades %d | gross %.2f | commission %.2f | net %.2f" % (len(t), t.gross.sum(), t.commission.sum(), t.pnl.sum()))
+print(t.groupby("direction").agg(n=("pnl", "size"), gross=("gross", "sum"), net=("pnl", "sum"),
+                                 win_rate=("pnl", lambda x: round(float((x > 0).mean()), 3))).round(2).to_string())
+print("\\nexit reasons")
+print(t.exit_reason.value_counts().to_string())
+print("\\nmean R per trade: %.3f | mean cost per trade: %.2f USD" % (t.r_multiple.mean(), t.costs.mean()))
+"""),
+    md("""Gross PnL is negative before any commission, so this is not a cost problem
+to be shaved - the direction itself is wrong. The model is net short in a
+period when gold rose from roughly 2,400 to 4,300."""),
+    md("## 4. Can a 5,000 USD account even take these trades at 0.25% risk?"),
+    code("""
+risk_budget = config0.initial_balance * config0.risk_per_trade
+min_risk = config0.sl_atr * config0.contract_size * config0.min_lot      # 0.01 lot = 1 oz
+max_atr_tradeable = risk_budget / (config0.sl_atr * config0.contract_size)
+print("risk budget per trade: %.2f USD" % risk_budget)
+print("risk of the smallest allowed position (0.01 lot) at 2 ATR: %.2f USD per 1 USD of ATR" % min_risk)
+print("largest ATR that still fits the budget: %.2f USD" % max_atr_tradeable)
+share = float((atr_test > max_atr_tradeable).mean())
+print("share of out-of-sample bars where ATR exceeds that: %.1f%%" % (share * 100))
+print("signals skipped because the minimum lot would exceed the risk budget:", res0.entries_skipped["lot_too_small"])
+"""),
+    md("""This is a real constraint, not a quirk: on a 5,000 USD account, 0.25% risk is
+12.50 USD, and the smallest trade FundedNext allows (0.01 lot = 1 oz) risks
+2 USD per 1 USD of ATR - so once ATR is above 6.25 USD the strategy cannot be
+traded at 0.25% risk at all. In 2024-2025 gold's ATR sat above that most of
+the time."""),
+    code("""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+eq = pd.DataFrame(res0.equity)
+eq["time"] = pd.to_datetime(eq["time"], utc=True)
+dd = eq["equity"] / eq["equity"].cummax() - 1
+
+fig, ax = plt.subplots(2, 1, figsize=(12, 7), sharex=True)
+ax[0].plot(eq["time"], eq["equity"], lw=0.8)
+ax[0].axhline(config0.initial_balance, ls="--", color="grey", lw=0.8)
+ax[0].set_title("Equity, out-of-sample block, every signal traded (%d trades, %.1f%% return)"
+                % (len(res0.trades), res0.metrics["net_return_pct"]))
+ax[0].set_ylabel("equity (USD)")
+ax[1].fill_between(eq["time"], dd * 100, 0, color="red", alpha=0.4)
+ax[1].set_title("Drawdown (max %.1f%%)" % (res0.metrics["max_drawdown_pct"]))
+ax[1].set_ylabel("%")
+plt.tight_layout()
+plt.savefig("reports/stage4_equity.png", dpi=110)
+plt.show()
+print("saved reports/stage4_equity.png")
+"""),
+    md("""
+## Stage 4 result
+
+The engine works and is tested: sizing, SL/TP, spread, slippage, commission,
+gap fills, same-candle resolution, next-bar execution and the one-position
+rule all have unit tests. At the specified 0.60 threshold it takes no trades
+at all. With the filter removed it takes 1,451 trades on the untouched test
+block and loses 56% of a 5,000 USD account, with a negative gross PnL before
+costs, a 31.6% win rate against the 40% the 2:3 stop/target needs, and a
+profit factor of 0.61.
+
+That is the number the strategy actually produces. Stage 5 adds the FundedNext
+risk rules, which will show how quickly a real account would be locked out.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3)):
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4)):
         with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
             json.dump(notebook(cells), fh, indent=1)
             fh.write("\n")

@@ -1,0 +1,71 @@
+{
+  "config": {
+    "initial_balance": 5000.0,
+    "risk_per_trade": 0.0025,
+    "sl_atr": 2.0,
+    "tp_atr": 3.0,
+    "spread_usd": 0.3,
+    "max_spread_usd": 0.6,
+    "commission_per_lot_per_side": 3.5,
+    "slippage_usd": 0.05,
+    "swap_per_lot_per_night": 0.0,
+    "contract_size": 100.0,
+    "lot_step": 0.01,
+    "min_lot": 0.01,
+    "max_lot": 50.0,
+    "max_positions": 1,
+    "session_start_hour_utc": 0,
+    "session_end_hour_utc": 24,
+    "probability_threshold": 0.6,
+    "close_at_session_end": false,
+    "bar_minutes": 15
+  },
+  "test_block": {
+    "rows": 38529,
+    "first": "2024-05-15 20:45:00+00:00",
+    "last": "2025-12-31 21:00:00+00:00"
+  },
+  "signals": {
+    "rows": 38529,
+    "buy": 0,
+    "sell": 0,
+    "hold": 38529,
+    "mean_confidence": 0.3551
+  },
+  "entries_skipped": {
+    "below_threshold": 0,
+    "hold": 38528,
+    "no_atr": 0,
+    "outside_session": 0,
+    "spread_filter": 0,
+    "lot_too_small": 0,
+    "already_open": 0
+  },
+  "metrics": {
+    "initial_balance": 5000.0,
+    "final_balance": 5000.0,
+    "net_profit": 0.0,
+    "net_return_pct": 0.0,
+    "bars": 38529,
+    "bars_per_year_factor": 24960,
+    "sharpe": null,
+    "sortino": null,
+    "max_drawdown_pct": 0.0,
+    "max_drawdown_abs": 0.0,
+    "trades": 0,
+    "win_rate": null,
+    "profit_factor": null,
+    "avg_win": null,
+    "avg_loss": null,
+    "expectancy_per_trade": null,
+    "avg_bars_held": null,
+    "long_trades": 0,
+    "short_trades": 0,
+    "long_pnl": 0.0,
+    "short_pnl": 0.0,
+    "max_consecutive_losses": 0,
+    "total_costs": 0.0,
+    "long_win_rate": null,
+    "short_win_rate": null
+  }
+}
