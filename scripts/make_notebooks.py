@@ -258,11 +258,12 @@ import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots(3, 1, figsize=(12, 9), sharex=True)
 head = data.iloc[-20000:].copy()
-t = pd.to_datetime(head["time"], utc=True)
-ax[0].plot(t, bars["close"].iloc[-20000:], lw=0.7, color="black")
+t = pd.to_datetime(head["time"], utc=True).to_numpy()
+head_close = head["time"].map(bars.set_index("time")["close"]).to_numpy()
+ax[0].plot(t, head_close, lw=0.7, color="black")
 for lab, colour in ((lb.CLASS_BUY, "green"), (lb.CLASS_SELL, "red")):
-    m = head["label"].astype(int) == lab
-    ax[0].scatter(t[m], bars["close"].iloc[-20000:][m], s=2, color=colour, alpha=0.35, label=lb.CLASS_NAMES[lab])
+    m = (head["label"].astype(int) == lab).to_numpy()
+    ax[0].scatter(t[m], head_close[m], s=2, color=colour, alpha=0.35, label=lb.CLASS_NAMES[lab])
 ax[0].legend(markerscale=4, fontsize=8)
 ax[0].set_title("Last 20,000 M15 bars: BUY / SELL labels")
 ax[1].plot(t, head["ema_gap"], lw=0.5)
