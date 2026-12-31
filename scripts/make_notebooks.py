@@ -882,9 +882,143 @@ consistently wrong out of sample across six and a half years.
 ]
 
 
+
+STAGE7 = [
+    md("""
+# GoldAI - Stage 7: performance report
+
+Runs the walk-forward again and turns it into the full report the project
+needs: account summary, risk-adjusted returns, trade statistics, monthly and
+daily tables, equity and drawdown curves, a trade distribution, and
+downloadable CSVs - all in `reports/stage7/`.
+
+Nothing here is a new measurement: it is the stage 6 run, reported properly.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import numpy as np, pandas as pd
+from src.config import load_config
+from src import data_loader as dl, labeling as lb, model as md, backtester as bt, indicators as ind, metrics as mt
+from src.risk_manager import RiskConfig, simulate_risk
+from src.report import build_report
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+data, _ = lb.build_supervised_dataset(bars, horizon=cfg["labels"]["horizon"],
+                                      atr_threshold=cfg["labels"]["atr_threshold"])
+atr_map = pd.Series(ind.atr(bars["high"], bars["low"], bars["close"], 14).to_numpy(),
+                    index=pd.to_datetime(bars["time"], utc=True))
+print(len(data), "usable rows")
+"""),
+    code("""
+bcfg = dict(cfg.get("backtest", {})); bcfg["bar_minutes"] = cfg["data"]["bar_minutes"]
+bcfg["probability_threshold"] = 0.0
+X = data[md.FEATURE_ORDER].to_numpy(float); y = data["label"].to_numpy(int)
+n = len(data); start = int(n * 0.4); folds = 6; fold_size = (n - start) // folds
+purge = cfg["labels"]["horizon"]
+balance = float(cfg["backtest"]["initial_balance"])
+eq_parts, trade_parts = [], []
+for k in range(folds):
+    ts, te = start + k * fold_size, (start + (k + 1) * fold_size if k < folds - 1 else n)
+    tr = np.arange(0, ts - purge); te_idx = np.arange(ts, te)
+    pipe = md.make_pipeline(random_seed=cfg["model"]["random_seed"]); pipe.fit(X[tr], y[tr])
+    test = data.iloc[te_idx].reset_index(drop=True)
+    proba = md._proba_frame(pipe, test[md.FEATURE_ORDER].to_numpy(float))
+    atr_test = atr_map.reindex(pd.to_datetime(test["time"], utc=True)).to_numpy()
+    fb = bars[bars["time"].isin(set(pd.to_datetime(test["time"], utc=True)))].reset_index(drop=True)
+    res = bt.run_backtest(fb, bt.make_signals(test, proba, atr_test, 0.0),
+                          bt.BacktestConfig(**{**bcfg, "initial_balance": balance}))
+    if len(res.equity): eq_parts.append(res.equity)
+    if len(res.trades): trade_parts.append(res.trades)
+    balance = res.metrics["final_balance"]
+
+equity = pd.concat(eq_parts, ignore_index=True)
+trades = pd.concat(trade_parts, ignore_index=True)
+rcfg = dict(cfg["risk"]); rcfg.setdefault("initial_balance", cfg["backtest"]["initial_balance"])
+risk = simulate_risk(equity, RiskConfig(**rcfg))
+summary = build_report(equity, trades, cfg["backtest"]["initial_balance"],
+                       out_dir="reports/stage7", risk_summary=risk,
+                       title="GoldAI walk-forward performance report")
+print("report written to reports/stage7")
+"""),
+    md("## Account and risk"),
+    code("""
+print(pd.Series(summary["account"]).to_string())
+print()
+print(pd.Series(summary["risk_adjusted"]).to_string())
+"""),
+    md("## Trades"),
+    code("""
+print(pd.Series({k: v for k, v in summary["trades"].items() if k != "exit_reasons"}).to_string())
+print("\nexit reasons:", summary["trades"]["exit_reasons"])
+"""),
+    md("## Monthly performance"),
+    code("""
+monthly = pd.read_csv("reports/stage7/monthly.csv")
+print(monthly.to_string(index=False))
+print("\nmonths positive: %d of %d" % (int((monthly["return_pct"] > 0).sum()), len(monthly)))
+"""),
+    code("""
+from IPython.display import Image, display
+for name in ("equity_and_drawdown", "monthly_returns", "trade_distribution"):
+    display(Image(filename="reports/stage7/%s.png" % name))
+"""),
+    md("## Files"),
+    code("""
+for label, path in summary["files"].items():
+    if isinstance(path, list):
+        for p in path: print(label, "->", p)
+    elif path:
+        print(label, "->", path)
+import os
+for f in sorted(os.listdir("reports/stage7")):
+    print(" ", f, os.path.getsize(os.path.join("reports/stage7", f)), "bytes")
+"""),
+    md("""
+## Stage 7 result
+
+The report is complete and reproducible: `reports/stage7/` holds
+`metrics.json`, `report.md`, `equity_curve.csv`, `daily.csv`, `monthly.csv`,
+`trades.csv` and three charts.
+
+On the walk-forward run: -85.0% net return, -85.4% maximum drawdown,
+Sharpe -5.78, Sortino -2.32, Calmar -1.00, 2,052 trades at a 28.8% win rate,
+profit factor 0.47, expectancy -2.07 USD per trade, average holding time 2.45
+hours, trading costs 1,428.20 USD of which 270.20 was commission. Long and
+short both lose (-1,823 and -2,428); there is no side of the market where the
+signal works.
+
+That is the honest picture, and it is now reported the way the project asked
+for it rather than summarised in a sentence.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5), ("06_walkforward", STAGE6)):
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5), ("06_walkforward", STAGE6), ("07_performance_report", STAGE7)):
         with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
             json.dump(notebook(cells), fh, indent=1)
             fh.write("\n")
