@@ -972,13 +972,13 @@ print(pd.Series(summary["risk_adjusted"]).to_string())
     md("## Trades"),
     code("""
 print(pd.Series({k: v for k, v in summary["trades"].items() if k != "exit_reasons"}).to_string())
-print("\nexit reasons:", summary["trades"]["exit_reasons"])
+print("\\nexit reasons:", summary["trades"]["exit_reasons"])
 """),
     md("## Monthly performance"),
     code("""
 monthly = pd.read_csv("reports/stage7/monthly.csv")
 print(monthly.to_string(index=False))
-print("\nmonths positive: %d of %d" % (int((monthly["return_pct"] > 0).sum()), len(monthly)))
+print("\\nmonths positive: %d of %d" % (int((monthly["return_pct"] > 0).sum()), len(monthly)))
 """),
     code("""
 from IPython.display import Image, display

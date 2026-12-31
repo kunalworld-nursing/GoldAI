@@ -1,0 +1,137 @@
+{
+  "model_file": "goldai_xauusd_m15.onnx",
+  "input": {
+    "name": "features",
+    "dtype": "FLOAT",
+    "shape": [
+      "?",
+      6
+    ],
+    "feature_order": [
+      "ret1",
+      "ret3",
+      "ema_gap",
+      "rsi_centered",
+      "atr_pct",
+      "body_atr"
+    ],
+    "feature_definitions": {
+      "ret1": "close[t]/close[t-1] - 1",
+      "ret3": "close[t]/close[t-3] - 1",
+      "ema_gap": "(EMA20 - EMA50) / ATR14",
+      "rsi_centered": "(RSI14 - 50) / 50",
+      "atr_pct": "ATR14 / close",
+      "body_atr": "(close - open) / ATR14"
+    },
+    "notes": "One row of six standardised-on-entry features. Batch size is dynamic; MQL5 sends a single row shaped [1,6]. The scaler is inside the graph, so raw feature values go in, not pre-scaled ones."
+  },
+  "outputs": [
+    {
+      "name": "label",
+      "elem_type": "INT64",
+      "shape": [
+        "?"
+      ]
+    },
+    {
+      "name": "probabilities",
+      "elem_type": "FLOAT",
+      "shape": [
+        "?",
+        3
+      ]
+    }
+  ],
+  "class_order": [
+    "SELL",
+    "HOLD",
+    "BUY"
+  ],
+  "class_index_map": {
+    "SELL": 0,
+    "HOLD": 1,
+    "BUY": 2
+  },
+  "decision_rule": "BUY when P(BUY) is the largest and >= probability_threshold; SELL when P(SELL) is the largest and >= threshold; otherwise HOLD.",
+  "probability_threshold": 0.6,
+  "graph": {
+    "ir_version": 8,
+    "opset": [
+      {
+        "domain": "ai.onnx.ml",
+        "version": 1
+      },
+      {
+        "domain": "ai.onnx",
+        "version": 15
+      },
+      {
+        "domain": "ai.onnx",
+        "version": 15
+      }
+    ],
+    "inputs": [
+      {
+        "name": "features",
+        "elem_type": "FLOAT",
+        "shape": [
+          "?",
+          6
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "label",
+        "elem_type": "INT64",
+        "shape": [
+          "?"
+        ]
+      },
+      {
+        "name": "probabilities",
+        "elem_type": "FLOAT",
+        "shape": [
+          "?",
+          3
+        ]
+      }
+    ],
+    "node_types": [
+      "LinearClassifier",
+      "Normalizer",
+      "Scaler"
+    ],
+    "metadata_classlabels": null,
+    "size_bytes": 706
+  },
+  "parity": {
+    "rows": 500,
+    "max_abs_diff": 3.979115564822777e-08,
+    "mean_abs_diff": 1.0689744932568246e-08,
+    "tolerance": 1e-05,
+    "passed": true,
+    "sklearn_classes": [
+      "SELL",
+      "HOLD",
+      "BUY"
+    ]
+  },
+  "training": {
+    "rows": 218366,
+    "from": "2015-01-02 11:15:00+00:00",
+    "to": "2024-05-15 19:45:00+00:00",
+    "label_horizon": 3,
+    "atr_threshold": 0.8,
+    "random_seed": 42,
+    "git_commit": "e86677f",
+    "class_counts": {
+      "0": 42916,
+      "1": 131335,
+      "2": 44115
+    }
+  },
+  "extra": {
+    "warning": "This model has no measured out-of-sample edge. It is exported so the MQL5 path can be built and tested, not because it is ready to trade."
+  }
+}
