@@ -1,0 +1,19 @@
+{
+  "data": {
+    "symbol": "XAUUSD",
+    "timeframe": "M15",
+    "bar_minutes": 15,
+    "source_tz_offset_hours": 5,
+    "raw_dir": "data/raw",
+    "processed_dir": "data/processed",
+    "years": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+  },
+  "labels": {
+    "horizon": 3,
+    "atr_threshold": 0.8
+  },
+  "model": {
+    "probability_threshold": 0.6,
+    "random_seed": 42
+  }
+}

@@ -1,0 +1,18 @@
+# Raw and processed market data are never committed (master prompt 13).
+data/raw/
+data/processed/
+*.zip
+# Generated artefacts
+models/*.onnx
+models/*.pkl
+models/*.joblib
+reports/*.png
+reports/*.csv
+reports/figures/
+!reports/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+*.kaggle/
