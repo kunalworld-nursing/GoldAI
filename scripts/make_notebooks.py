@@ -290,9 +290,171 @@ split, purge gaps and walk-forward validation.
 ]
 
 
+
+STAGE3 = [
+    md("""
+# GoldAI - Stage 3: baseline model
+
+Multinomial logistic regression on the six features, with the discipline the
+project requires:
+
+* chronological 70/15/15 split, with a **purge gap of 3 bars** at each
+  boundary (a label at bar t reads the close at t+3, so neighbouring bars
+  must not straddle a split),
+* StandardScaler inside the pipeline, balanced class weights,
+* sigmoid calibration fitted on the validation block only,
+* the final test block is fitted on nothing and reported once,
+* two non-ML baselines to beat: always-HOLD and a momentum rule,
+* expanding-window walk-forward over five folds.
+
+Accuracy is not the deciding number here. The HOLD class is 60% of the data,
+so "always HOLD" already scores 0.59.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import sklearn, numpy, pandas
+print("scikit-learn", sklearn.__version__, "| numpy", numpy.__version__, "| pandas", pandas.__version__)
+"""),
+    code("""
+from src.config import load_config
+from src import data_loader as dl, labeling as lb, model as md
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+data, label_report = lb.build_supervised_dataset(
+    bars, horizon=cfg["labels"]["horizon"], atr_threshold=cfg["labels"]["atr_threshold"])
+print(len(data), "rows |", label_report["class_counts"])
+"""),
+    md("## 1. Fit and evaluate"),
+    code("""
+result = md.train_baseline(data, random_seed=cfg["model"]["random_seed"],
+                           threshold=cfg["model"]["probability_threshold"],
+                           purge=cfg["labels"]["horizon"])
+print("train", result["split"]["train_rows"], result["split"]["train_range"])
+print("val  ", result["split"]["val_rows"], result["split"]["val_range"])
+print("test ", result["split"]["test_rows"], result["split"]["test_range"])
+
+rows = []
+for block in ("validation", "test"):
+    m = result[block]
+    rows.append({"block": block, "rows": m["rows"], "accuracy": m["accuracy"],
+                 "balanced_accuracy": m["balanced_accuracy"], "macro_f1": m["macro_f1"],
+                 "log_loss": m["log_loss"], "acted_share": m["acted_share"],
+                 "acted_accuracy": m["acted_accuracy"]})
+import pandas as pd
+print(pd.DataFrame(rows).to_string(index=False))
+for block in ("validation", "test"):
+    print("\\n" + block + " per class")
+    print(pd.DataFrame(result[block]["per_class"]).T.to_string())
+"""),
+    md("## 2. Baselines and walk-forward"),
+    code("""
+print("baselines")
+for name, b in result["baselines"].items():
+    print(f"  {name:14s} accuracy {b['accuracy']:.4f}  balanced {b['balanced_accuracy']:.4f}  ({b['rule']})")
+
+folds = md.walk_forward(data, n_folds=5, purge=cfg["labels"]["horizon"],
+                        random_seed=cfg["model"]["random_seed"],
+                        threshold=cfg["model"]["probability_threshold"])
+wf = pd.DataFrame([{k: f[k] for k in ("fold","train_rows","test_rows","test_range","accuracy","balanced_accuracy","macro_f1","log_loss","acted_share","acted_accuracy")} for f in folds])
+print("\\nwalk-forward")
+print(wf.to_string(index=False))
+"""),
+    md("## 3. Calibration and the probability threshold"),
+    code("""
+import numpy as np
+proba = md._proba_frame(result["_calibrated_model"], data[md.FEATURE_ORDER].to_numpy(float))
+split = result["_split"]
+y_test = data["label"].to_numpy(int)[split.test]
+p_test = proba.iloc[split.test]
+
+sweep = []
+for th in (0.45, 0.50, 0.55, 0.60, 0.65, 0.70):
+    m = md.evaluate(y_test, p_test, threshold=th)
+    sweep.append({"threshold": th, "acted_share": m["acted_share"], "acted_accuracy": m["acted_accuracy"],
+                  "balanced_accuracy": m["balanced_accuracy"], "macro_f1": m["macro_f1"]})
+print("calibrated model, test block")
+print(pd.DataFrame(sweep).to_string(index=False))
+
+conf = p_test.max(axis=1).to_numpy()
+pred = p_test.to_numpy().argmax(axis=1)
+correct = (pred == y_test)
+print("\\nreliability (calibrated, test block)")
+bins = np.linspace(0.3, 1.0, 8)
+rel = []
+for lo, hi in zip(bins[:-1], bins[1:]):
+    m = (conf >= lo) & (conf < hi)
+    if m.sum():
+        rel.append({"bin": f"{lo:.2f}-{hi:.2f}", "n": int(m.sum()), "mean_conf": round(float(conf[m].mean()), 3),
+                    "accuracy": round(float(correct[m].mean()), 3)})
+print(pd.DataFrame(rel).to_string(index=False))
+"""),
+    code("""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from sklearn.metrics import ConfusionMatrixDisplay
+
+fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
+for a, block in zip(ax[:2], ("validation", "test")):
+    cm = np.array(result[block]["confusion_matrix"])
+    disp = ConfusionMatrixDisplay(cm, display_labels=["SELL", "HOLD", "BUY"])
+    disp.plot(ax=a, colorbar=False, cmap="Blues")
+    a.set_title(f"{block} - balanced acc {result[block]['balanced_accuracy']:.3f}")
+sweep_df = pd.DataFrame(sweep)
+ax[2].plot(sweep_df["threshold"], sweep_df["acted_accuracy"], marker="o", label="accuracy on acted rows")
+ax[2].plot(sweep_df["threshold"], sweep_df["balanced_accuracy"], marker="s", label="balanced accuracy")
+ax[2].plot(sweep_df["threshold"], sweep_df["acted_share"], marker="^", label="share of rows acted on")
+ax[2].axhline(0.5888, ls="--", color="grey", lw=1, label="always-HOLD accuracy")
+ax[2].set_title("probability threshold sweep (calibrated, test)")
+ax[2].legend(fontsize=7)
+plt.tight_layout()
+plt.savefig("reports/stage3_baseline.png", dpi=110)
+plt.show()
+print("saved reports/stage3_baseline.png")
+"""),
+    md("""
+## Stage 3 result - read this before trusting anything later
+
+Balanced accuracy lands around 0.36 against 0.33 for chance, log loss is
+essentially the uniform value (1.0986), and at a 0.60 threshold the model
+selects almost no rows. After sigmoid calibration it collapses towards
+always-HOLD: test accuracy matches the majority baseline while balanced
+accuracy drops to chance.
+
+**Conclusion: these six features carry no measurable edge at M15 with a
+3-candle horizon on this data.** Stage 4 prices exactly that, and nothing
+later is allowed to hide it. Any future feature set has to beat these
+out-of-sample numbers, not just look good in-sample.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2)):
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3)):
         with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
             json.dump(notebook(cells), fh, indent=1)
             fh.write("\n")
