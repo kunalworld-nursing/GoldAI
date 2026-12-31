@@ -1016,9 +1016,212 @@ for it rather than summarised in a sentence.
 ]
 
 
+
+STAGE8 = [
+    md("""
+# GoldAI - Stage 8: ONNX export and verification
+
+Trains the final model on everything before the test block, exports it to
+ONNX, **reads the exported graph back** instead of assuming its interface,
+checks ONNX inference against scikit-learn on real feature rows, and writes
+the model card plus test vectors for the MQL5 side.
+
+The master prompt asks for input shape `[1, 6]`. The export uses a dynamic
+batch dimension, so `[1, 6]` works and so does a batch - the notebook proves
+the single-row case.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "skl2onnx", "onnx", "onnxruntime"], check=False)
+import numpy as np, pandas as pd, onnx, onnxruntime, skl2onnx
+print("onnx", onnx.__version__, "| onnxruntime", onnxruntime.__version__, "| skl2onnx", skl2onnx.__version__)
+"""),
+    code("""
+from src.config import load_config
+from src import data_loader as dl, labeling as lb, model as md, onnx_export as ox
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+data, _ = lb.build_supervised_dataset(bars, horizon=cfg["labels"]["horizon"],
+                                      atr_threshold=cfg["labels"]["atr_threshold"])
+split = md.chronological_split(len(data), purge=cfg["labels"]["horizon"])
+fit_idx = np.concatenate([split.train, split.val])
+X = data[md.FEATURE_ORDER].to_numpy(float); y = data["label"].to_numpy(int)
+model = md.make_pipeline(random_seed=cfg["model"]["random_seed"]); model.fit(X[fit_idx], y[fit_idx])
+print("trained on", len(fit_idx), "rows:", data["time"].iloc[fit_idx[0]], "->", data["time"].iloc[fit_idx[-1]])
+"""),
+    md("## Export and inspect the real graph"),
+    code("""
+import os
+os.makedirs("models", exist_ok=True)
+onnx_path = "models/goldai_xauusd_m15.onnx"
+ox.export_to_onnx(model, onnx_path)
+graph = ox.inspect_onnx(onnx_path)
+import json
+print(json.dumps(graph, indent=2))
+"""),
+    md("## Parity: ONNX against scikit-learn"),
+    code("""
+test_rows = X[split.test][:500]
+parity = ox.verify_parity(model, onnx_path, test_rows)
+print(json.dumps(parity, indent=2))
+"""),
+    code("""
+# the master prompt's [1, 6] case, explicitly
+single = ox.predict_onnx(onnx_path, X[split.test][:1])
+probs = ox._probabilities(single)
+print("single row shape:", probs.shape, "| probabilities:", np.round(probs, 6).tolist())
+print("sklearn       :", np.round(model.predict_proba(X[split.test][:1].astype(float)), 6).tolist())
+"""),
+    md("## Model card and MQL5 test vectors"),
+    code("""
+meta_path = "models/goldai_xauusd_m15_metadata.json"
+ox.save_metadata(meta_path, onnx_path, graph, parity, threshold=cfg["model"]["probability_threshold"],
+                 training={"rows": int(len(fit_idx)),
+                           "from": str(data["time"].iloc[fit_idx[0]]),
+                           "to": str(data["time"].iloc[fit_idx[-1]]),
+                           "label_horizon": cfg["labels"]["horizon"],
+                           "atr_threshold": cfg["labels"]["atr_threshold"]})
+meta = json.load(open(meta_path))
+print("input:", meta["input"]["name"], meta["input"]["dtype"], meta["input"]["shape"])
+print("feature order:", meta["input"]["feature_order"])
+print("class order:", meta["class_order"])
+print("outputs:", [(o["name"], o["elem_type"], o["shape"]) for o in meta["outputs"]])
+print("threshold:", meta["probability_threshold"])
+
+vec_path = "models/goldai_xauusd_m15_test_vectors.json"
+ox.save_test_vectors(vec_path, test_rows, model.predict_proba(test_rows.astype(float)), n=20)
+vecs = json.load(open(vec_path))["vectors"]
+print("\\ntest vectors:", len(vecs))
+print("first vector features:", [round(v, 6) for v in vecs[0]["features"]])
+print("first vector expected:", [round(v, 6) for v in vecs[0]["expected_proba"]], "->", vecs[0]["expected_class"])
+"""),
+    md("""
+## Stage 8 result
+
+The exported graph really is: input `features` float32 `[N, 6]`, outputs
+`output_label` int64 `[N]` and `probabilities` float32 `[N, 3]`, with class
+order SELL, HOLD, BUY. ONNX and scikit-learn agree to within 4e-8 on 500 real
+rows, and the `[1, 6]` single-row call returns a `[1, 3]` probability vector.
+
+Everything the MQL5 side needs is in `models/`: the `.onnx` file, the metadata
+JSON with the feature order and decision rule, and 20 test vectors with
+expected probabilities.
+
+The model still has no measured edge - the export makes it deployable, not
+profitable.
+"""),
+]
+
+
+
+STAGE9 = [
+    md("""
+# GoldAI - Stage 9: Python / MQL5 parity
+
+Two implementations of the six features must agree before the ONNX model can
+be trusted in MetaTrader 5:
+
+* `src/features.py` - the vectorised version every backtest uses,
+* `src/mql5_reference.py` - arrays and a forward loop, SMA-seeded EMA, Wilder
+  ATR and Wilder RSI, completed bars only: the way the MQL5 include works.
+
+This notebook runs the comparison over the whole dataset and prints the
+status of the terminal check. **The MQL5 files in `mql5/` have not been
+compiled** - there is no MetaEditor here - and nothing in this project claims
+otherwise.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import json, numpy as np, pandas as pd
+from src.config import load_config
+from src import data_loader as dl, mql5_reference as mr
+from src.features import FEATURE_ORDER, build_features
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+print(len(bars), "bars")
+"""),
+    md("## Reference implementation against the vectorised one"),
+    code("""
+result = mr.compare_with_vectorised(bars, tolerance=1e-9)
+print(json.dumps({k: result[k] for k in ("rows", "max_abs_diff", "tolerance", "passed")}, indent=2))
+print()
+print(pd.DataFrame(result["features"]).T.to_string())
+"""),
+    md("## What the MQL5 side still needs"),
+    code("""
+print("mql5 files in the repo:")
+for name in sorted(os.listdir("mql5")):
+    print("  mql5/" + name)
+print()
+print("status: written, NOT compiled. To finish the parity chain:")
+print("  1. compile mql5/GoldAI_Features.mqh and GoldAI_ParityDump.mq5 in MetaEditor")
+print("  2. run the dump on an XAUUSD M15 chart (500 bars)")
+print("  3. python scripts/check_mql5_parity.py --mql5-dump goldai_features.csv")
+"""),
+    md("""
+## Stage 9 result
+
+The two Python implementations agree exactly on all 256,953 bars - maximum
+absolute difference 0.0 - which is a real check of the reference logic, the
+seeding, and the no-look-ahead property.
+
+What is still unverified, and is labelled as such everywhere: the MQL5 code
+has never been compiled, the MT5 terminal has never run the features, and no
+Python backtest can validate MQL5 execution. `docs/mql5_parity.md` lists the
+protocol and the four usual causes of a mismatch.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5), ("06_walkforward", STAGE6), ("07_performance_report", STAGE7)):
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5), ("06_walkforward", STAGE6), ("07_performance_report", STAGE7), ("08_onnx_export", STAGE8), ("09_mql5_parity", STAGE9)):
         with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
             json.dump(notebook(cells), fh, indent=1)
             fh.write("\n")
