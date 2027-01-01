@@ -63,6 +63,8 @@ class CRTConfig:
     killzone_utc: Optional[Tuple[int, int]] = None
     require_key_level: bool = False
     key_level_atr: float = 0.25
+    trend_filter: Optional[str] = None   # None | "ema200_daily" | "prior_week" | "prior_day"
+    trend_ema_len: int = 200
     initial_balance: float = 5000.0
     risk_per_trade: float = 0.005   # the notes' own simple plan uses 0.5%
     spread_usd: float = 0.30
@@ -112,6 +114,60 @@ def _prior_levels(bars: pd.DataFrame) -> pd.DataFrame:
     out["pwh"] = wk.map(week_prev["high"]).to_numpy()
     out["pwl"] = wk.map(week_prev["low"]).to_numpy()
     return out
+
+
+def trend_state(bars: pd.DataFrame, kind: Optional[str], ema_len: int = 200) -> np.ndarray:
+    """Per-M15-bar trend direction (+1 up, -1 down, 0 unknown), strictly causal.
+
+    Every definition uses only *completed* higher-timeframe candles, so a bar
+    never sees the candle it belongs to. That matters for the daily-range CRT,
+    whose entry sits at the open of a day: the trend it is allowed to trade must
+    be the one known before that day started.
+
+    ``ema200_daily``  daily close above/below the EMA of daily closes, as of the
+                      last completed day. Trend is 0 for the first ``ema_len``
+                      days, and 0 is treated as "no agreement" by the filter.
+    ``prior_week``    direction of the last completed weekly candle
+                      (close vs open), weeks starting Monday UTC.
+    ``prior_day``     direction of the last completed daily candle (close vs open).
+    """
+    n = len(bars)
+    if kind is None:
+        return np.zeros(n)
+    times = pd.to_datetime(bars["time"], utc=True)
+    idx = bars.set_index(times)
+    daily = idx.resample("1D").agg({"open": "first", "high": "max", "low": "min",
+                                    "close": "last"}).dropna()
+    if daily.empty:
+        return np.zeros(n)
+
+    if kind == "ema200_daily":
+        ema = daily["close"].ewm(span=ema_len, adjust=False).mean()
+        state = np.where(daily["close"] > ema, 1.0,
+                         np.where(daily["close"] < ema, -1.0, 0.0))
+        state = np.where(np.arange(len(daily)) < ema_len - 1, 0.0, state)
+        prev = pd.Series(state, index=daily.index).shift(1)
+        return times.dt.floor("D").map(prev).fillna(0.0).to_numpy(float)
+
+    if kind == "prior_day":
+        state = np.where(daily["close"] > daily["open"], 1.0,
+                         np.where(daily["close"] < daily["open"], -1.0, 0.0))
+        prev = pd.Series(state, index=daily.index).shift(1)
+        return times.dt.floor("D").map(prev).fillna(0.0).to_numpy(float)
+
+    if kind == "prior_week":
+        week = idx.resample("W-MON", label="left", closed="left").agg(
+            {"open": "first", "close": "last"}).dropna()
+        if week.empty:
+            return np.zeros(n)
+        state = np.where(week["close"] > week["open"], 1.0,
+                         np.where(week["close"] < week["open"], -1.0, 0.0))
+        prev = pd.Series(state, index=week.index).shift(1)
+        wk = (times.dt.tz_localize(None).dt.to_period("W-SUN").dt.start_time
+              .dt.tz_localize("UTC"))
+        return wk.map(prev).fillna(0.0).to_numpy(float)
+
+    raise ValueError(f"unknown trend_filter: {kind}")
 
 
 def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
@@ -273,8 +329,15 @@ def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
                           setups_low += 1
 
     # filters that need the whole record
+    trend = trend_state(bars, cfg.trend_filter, cfg.trend_ema_len)
     filtered = []
     for s in setups:
+        if cfg.trend_filter:
+            t = float(trend[int(s["entry_index"])])
+            if s["direction"] == "long" and t <= 0:
+                continue
+            if s["direction"] == "short" and t >= 0:
+                continue
         if cfg.killzone_utc is not None:
             start, end = cfg.killzone_utc
             purge_hour = int(s.get("purge_hour", s["entry_hour"]))

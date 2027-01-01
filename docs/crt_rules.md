@@ -109,6 +109,65 @@ they never define a stop loss. Everything below is a stated assumption.
 | Costs | 0.30 spread, 0.05 slippage, 3.50/lot/side | same as the ML rig |
 | Timezone | daily candles on UTC midnight; EST key times mapped to UTC | the notes use EST; the data is UTC |
 
+## Higher-timeframe trend filter (added later, tested separately)
+
+The notes say a CRT is strongest when it agrees with the higher-timeframe bias,
+and name the previous day's and previous week's extremes as the levels that
+matter (rules 3, 4 and 12). They never say how to measure the bias, so three
+plain readings were tested separately, never blended:
+
+| Filter | Definition (strictly causal: only completed candles) |
+| --- | --- |
+| `ema200_daily` | daily close above/below the 200-period EMA of daily closes, as of the last completed day; unknown for the first 199 days |
+| `prior_week` | last completed weekly candle bullish (close > open), weeks starting Monday UTC |
+| `prior_day` | last completed daily candle bullish (close > open) |
+
+A CRT is only taken when its direction agrees with the trend; an unknown trend
+counts as disagreement, which costs the EMA reading its first 199 days. Every
+other setting is identical to the unfiltered run, and the unfiltered runs
+reproduce `reports/crt_backtest.json` exactly (698 trades / -30.96% and 210
+trades / -8.35%).
+
+Result (`reports/crt_trend_filter.json`):
+
+| Variant | Trades | Return | Win% | PF | Max DD | R/trade |
+| --- | --- | --- | --- | --- | --- | --- |
+| daily 3rd, no filter | 698 | -30.96% | 54.6 | 0.72 | -32.19% | -0.104 |
+| + ema200_daily | 324 | -23.30% | 53.4 | 0.57 | -24.53% | -0.162 |
+| + prior_week | 359 | -12.48% | 56.3 | 0.79 | -17.77% | -0.072 |
+| + prior_day | 268 | -4.94% | 63.8 | 0.85 | -6.48% | -0.037 |
+| NY killzone, no filter | 210 | -8.35% | 59.5 | 0.72 | -8.62% | -0.082 |
+| + ema200_daily | 92 | -6.85% | 57.6 | 0.49 | -8.01% | -0.154 |
+| + prior_week | 109 | -3.87% | 59.6 | 0.77 | -4.27% | -0.071 |
+| + prior_day | 70 | -1.90% | 65.7 | 0.71 | -3.02% | -0.054 |
+
+Every filtered variant still loses money. The filter's only real effect is to
+remove trades: per-trade expectancy stays negative everywhere, so cutting the
+trade count cuts the loss arithmetically. Three checks decide whether anything
+more is happening:
+
+* **Excluded trades.** Under `prior_day` the 456 rejected trades earn -0.142R
+  against -0.037R for the 268 kept ones, so that reading does separate better
+  from worse setups. Under `ema200_daily` it is the reverse: the 412 rejected
+  trades (-0.073R) beat the 324 kept ones (-0.162R), so the EMA reading removes
+  the better half.
+* **Random subset.** Cutting the base trades down to the same trade count at
+  random returns -14.51% on average (5th-95th percentile -22.54% to -6.56%) for
+  the 268-trade case. `prior_day`'s -4.94% beats that whole range, so its gain
+  is not just fewer trades; `ema200_daily`'s -23.30% is worse than random
+  trimming.
+* **Significance.** Mean R per trade for `prior_day` is -0.037 with a standard
+  error of 0.040 (t = -0.93): indistinguishable from zero. The unfiltered
+  variant's -0.104 (t = -3.18) and `ema200_daily`'s -0.162 (t = -3.88) are
+  both significantly negative. So the daily-direction filter removes a real
+  negative edge and leaves about zero, before costs eat the rest.
+
+Inverted and coin-flip controls on the same filtered entries stay negative but
+usually smaller than the filtered variant itself (for example `prior_week`:
+filtered -12.48%, inverted -8.09%, coin flip -17.79%), which is the same
+message as before: the entry direction carries no usable edge.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

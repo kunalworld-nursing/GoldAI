@@ -1,0 +1,633 @@
+{
+  "period": {
+    "first": "2015-01-01 23:00:00+00:00",
+    "last": "2025-12-31 21:45:00+00:00",
+    "bars": 256953
+  },
+  "costs": {
+    "spread_usd": 0.3,
+    "slippage_usd": 0.05,
+    "commission_per_lot_per_side": 3.5,
+    "risk_per_trade": 0.005
+  },
+  "trend_definitions": {
+    "ema200_daily": "daily close above/below the 200-EMA of daily closes, as of the last completed day; unknown for the first 199 days",
+    "prior_week": "direction of the last completed weekly candle (close vs open), weeks start Monday UTC",
+    "prior_day": "direction of the last completed daily candle (close vs open)"
+  },
+  "variants": [
+    {
+      "name": "crt_daily_3rd_mid",
+      "trades": 698,
+      "return_pct": -30.956,
+      "final_balance": 3452.18,
+      "win_rate": 0.5458,
+      "profit_factor": 0.72,
+      "max_drawdown_pct": -32.187,
+      "expectancy_usd": -2.22,
+      "expectancy_r": -0.104,
+      "r_stats": {
+        "n": 698,
+        "mean_r": -0.1042,
+        "sd_r": 0.865,
+        "se_r": 0.0327,
+        "t_stat": -3.18,
+        "significant_at_5pct": true
+      },
+      "long_trades": 336,
+      "short_trades": 362,
+      "exit_reasons": {
+        "target": 360,
+        "stop": 257,
+        "time_exit": 49,
+        "gap_target": 25,
+        "gap_stop": 7
+      },
+      "setups_found": 817,
+      "risk": {
+        "overall_breach": {
+          "time": "2015-07-10 03:45:00+00:00",
+          "equity": 4799.84,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -0.522,
+        "final_equity": 4799.84
+      },
+      "trend_filter": null,
+      "base": "crt_daily_3rd_mid",
+      "reproduces_prior": {
+        "reported_trades": 698,
+        "recomputed_trades": 698,
+        "reported_return_pct": -30.956,
+        "recomputed_return_pct": -30.956,
+        "matches": true
+      }
+    },
+    {
+      "name": "crt_daily_3rd_mid__trend_ema200_daily",
+      "trades": 324,
+      "return_pct": -23.298,
+      "final_balance": 3835.12,
+      "win_rate": 0.534,
+      "profit_factor": 0.573,
+      "max_drawdown_pct": -24.531,
+      "expectancy_usd": -3.6,
+      "expectancy_r": -0.162,
+      "r_stats": {
+        "n": 324,
+        "mean_r": -0.1623,
+        "sd_r": 0.753,
+        "se_r": 0.0419,
+        "t_stat": -3.88,
+        "significant_at_5pct": true
+      },
+      "long_trades": 224,
+      "short_trades": 100,
+      "exit_reasons": {
+        "target": 171,
+        "stop": 122,
+        "time_exit": 24,
+        "gap_stop": 4,
+        "gap_target": 3
+      },
+      "setups_found": 369,
+      "risk": {
+        "overall_breach": {
+          "time": "2017-03-24 06:45:00+00:00",
+          "equity": 4794.13,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -0.882,
+        "final_equity": 4794.13
+      },
+      "trend_filter": "ema200_daily",
+      "base": "crt_daily_3rd_mid",
+      "removed_by_filter": 448,
+      "kept_pct": 45.2,
+      "control_inverted": {
+        "trades": 334,
+        "return_pct": -6.116,
+        "win_rate": 0.6317,
+        "profit_factor": 0.876,
+        "expectancy_r": -0.036
+      },
+      "control_coin_flip": {
+        "seeds": 1,
+        "return_pct_mean": -17.3,
+        "return_pct_min": -17.3,
+        "return_pct_max": -17.3,
+        "expectancy_r_mean": -0.114
+      },
+      "control_random_subset": {
+        "n_draw": 369,
+        "draws": 2000,
+        "return_pct_mean": -17.72,
+        "return_pct_median": -17.81,
+        "return_pct_p05": -25.31,
+        "return_pct_p95": -9.71,
+        "expectancy_r_mean": -0.1047,
+        "expectancy_r_p05": -0.1565,
+        "expectancy_r_p95": -0.0534,
+        "note": "random subsets of the same base variant's trades, cut to the filtered trade count; lot-size rounding ignored"
+      }
+    },
+    {
+      "name": "crt_daily_3rd_mid__trend_prior_week",
+      "trades": 359,
+      "return_pct": -12.481,
+      "final_balance": 4375.95,
+      "win_rate": 0.5627,
+      "profit_factor": 0.792,
+      "max_drawdown_pct": -17.774,
+      "expectancy_usd": -1.74,
+      "expectancy_r": -0.072,
+      "r_stats": {
+        "n": 359,
+        "mean_r": -0.0722,
+        "sd_r": 0.903,
+        "se_r": 0.0477,
+        "t_stat": -1.51,
+        "significant_at_5pct": false
+      },
+      "long_trades": 183,
+      "short_trades": 176,
+      "exit_reasons": {
+        "target": 198,
+        "stop": 125,
+        "time_exit": 22,
+        "gap_target": 9,
+        "gap_stop": 5
+      },
+      "setups_found": 398,
+      "risk": {
+        "overall_breach": {
+          "time": "2015-08-19 01:00:00+00:00",
+          "equity": 4799.81,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -0.629,
+        "final_equity": 4799.81
+      },
+      "trend_filter": "prior_week",
+      "base": "crt_daily_3rd_mid",
+      "removed_by_filter": 419,
+      "kept_pct": 48.7,
+      "control_inverted": {
+        "trades": 360,
+        "return_pct": -8.094,
+        "win_rate": 0.6056,
+        "profit_factor": 0.862,
+        "expectancy_r": -0.045
+      },
+      "control_coin_flip": {
+        "seeds": 1,
+        "return_pct_mean": -17.79,
+        "return_pct_min": -17.79,
+        "return_pct_max": -17.79,
+        "expectancy_r_mean": -0.109
+      },
+      "control_random_subset": {
+        "n_draw": 398,
+        "draws": 2000,
+        "return_pct_mean": -18.96,
+        "return_pct_median": -19.06,
+        "return_pct_p05": -26.29,
+        "return_pct_p95": -11.15,
+        "expectancy_r_mean": -0.1046,
+        "expectancy_r_p05": -0.1515,
+        "expectancy_r_p95": -0.0575,
+        "note": "random subsets of the same base variant's trades, cut to the filtered trade count; lot-size rounding ignored"
+      }
+    },
+    {
+      "name": "crt_daily_3rd_mid__trend_prior_day",
+      "trades": 268,
+      "return_pct": -4.941,
+      "final_balance": 4752.96,
+      "win_rate": 0.6381,
+      "profit_factor": 0.85,
+      "max_drawdown_pct": -6.477,
+      "expectancy_usd": -0.92,
+      "expectancy_r": -0.037,
+      "r_stats": {
+        "n": 268,
+        "mean_r": -0.0368,
+        "sd_r": 0.648,
+        "se_r": 0.0396,
+        "t_stat": -0.93,
+        "significant_at_5pct": false
+      },
+      "long_trades": 118,
+      "short_trades": 150,
+      "exit_reasons": {
+        "target": 163,
+        "stop": 66,
+        "time_exit": 25,
+        "gap_target": 13,
+        "gap_stop": 1
+      },
+      "setups_found": 297,
+      "risk": {
+        "overall_breach": {
+          "time": "2017-08-02 00:00:00+00:00",
+          "equity": 4799.08,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -0.894,
+        "final_equity": 4799.08
+      },
+      "trend_filter": "prior_day",
+      "base": "crt_daily_3rd_mid",
+      "removed_by_filter": 520,
+      "kept_pct": 36.4,
+      "control_inverted": {
+        "trades": 269,
+        "return_pct": -9.234,
+        "win_rate": 0.5911,
+        "profit_factor": 0.744,
+        "expectancy_r": -0.071
+      },
+      "control_coin_flip": {
+        "seeds": 1,
+        "return_pct_mean": -3.73,
+        "return_pct_min": -3.73,
+        "return_pct_max": -3.73,
+        "expectancy_r_mean": -0.027
+      },
+      "control_random_subset": {
+        "n_draw": 297,
+        "draws": 2000,
+        "return_pct_mean": -14.51,
+        "return_pct_median": -14.52,
+        "return_pct_p05": -22.54,
+        "return_pct_p95": -6.56,
+        "expectancy_r_mean": -0.1048,
+        "expectancy_r_p05": -0.1703,
+        "expectancy_r_p95": -0.0437,
+        "note": "random subsets of the same base variant's trades, cut to the filtered trade count; lot-size rounding ignored"
+      }
+    },
+    {
+      "name": "crt_daily_3rd_mid_ny_killzone",
+      "trades": 210,
+      "return_pct": -8.353,
+      "final_balance": 4582.33,
+      "win_rate": 0.5952,
+      "profit_factor": 0.723,
+      "max_drawdown_pct": -8.624,
+      "expectancy_usd": -1.99,
+      "expectancy_r": -0.082,
+      "r_stats": {
+        "n": 210,
+        "mean_r": -0.0817,
+        "sd_r": 0.726,
+        "se_r": 0.0501,
+        "t_stat": -1.63,
+        "significant_at_5pct": false
+      },
+      "long_trades": 100,
+      "short_trades": 110,
+      "exit_reasons": {
+        "target": 118,
+        "stop": 66,
+        "time_exit": 18,
+        "gap_target": 8
+      },
+      "setups_found": 236,
+      "risk": {
+        "overall_breach": {
+          "time": "2017-12-20 10:15:00+00:00",
+          "equity": 4796.52,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -0.558,
+        "final_equity": 4796.52
+      },
+      "trend_filter": null,
+      "base": "crt_daily_3rd_mid_ny_killzone",
+      "reproduces_prior": {
+        "reported_trades": 210,
+        "recomputed_trades": 210,
+        "reported_return_pct": -8.353,
+        "recomputed_return_pct": -8.353,
+        "matches": true
+      }
+    },
+    {
+      "name": "crt_daily_3rd_mid_ny_killzone__trend_ema200_daily",
+      "trades": 92,
+      "return_pct": -6.854,
+      "final_balance": 4657.3,
+      "win_rate": 0.5761,
+      "profit_factor": 0.494,
+      "max_drawdown_pct": -8.014,
+      "expectancy_usd": -3.72,
+      "expectancy_r": -0.154,
+      "r_stats": {
+        "n": 92,
+        "mean_r": -0.1536,
+        "sd_r": 0.56,
+        "se_r": 0.0584,
+        "t_stat": -2.63,
+        "significant_at_5pct": true
+      },
+      "long_trades": 63,
+      "short_trades": 29,
+      "exit_reasons": {
+        "target": 54,
+        "stop": 31,
+        "time_exit": 6,
+        "gap_target": 1
+      },
+      "setups_found": 105,
+      "risk": {
+        "overall_breach": {
+          "time": "2022-01-19 03:00:00+00:00",
+          "equity": 4799.95,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -0.526,
+        "final_equity": 4799.95
+      },
+      "trend_filter": "ema200_daily",
+      "base": "crt_daily_3rd_mid_ny_killzone",
+      "removed_by_filter": 131,
+      "kept_pct": 44.5,
+      "control_inverted": {
+        "trades": 94,
+        "return_pct": -2.303,
+        "win_rate": 0.6596,
+        "profit_factor": 0.811,
+        "expectancy_r": -0.049
+      },
+      "control_coin_flip": {
+        "seeds": 1,
+        "return_pct_mean": -2.42,
+        "return_pct_min": -2.42,
+        "return_pct_max": -2.42,
+        "expectancy_r_mean": -0.051
+      },
+      "control_random_subset": {
+        "n_draw": 105,
+        "draws": 2000,
+        "return_pct_mean": -4.17,
+        "return_pct_median": -4.19,
+        "return_pct_p05": -8.18,
+        "return_pct_p95": -0.13,
+        "expectancy_r_mean": -0.0804,
+        "expectancy_r_p05": -0.1617,
+        "expectancy_r_p95": -0.0009,
+        "note": "random subsets of the same base variant's trades, cut to the filtered trade count; lot-size rounding ignored"
+      }
+    },
+    {
+      "name": "crt_daily_3rd_mid_ny_killzone__trend_prior_week",
+      "trades": 109,
+      "return_pct": -3.869,
+      "final_balance": 4806.57,
+      "win_rate": 0.5963,
+      "profit_factor": 0.769,
+      "max_drawdown_pct": -4.267,
+      "expectancy_usd": -1.77,
+      "expectancy_r": -0.071,
+      "r_stats": {
+        "n": 109,
+        "mean_r": -0.0708,
+        "sd_r": 0.802,
+        "se_r": 0.0768,
+        "t_stat": -0.92,
+        "significant_at_5pct": false
+      },
+      "long_trades": 57,
+      "short_trades": 52,
+      "exit_reasons": {
+        "target": 63,
+        "stop": 34,
+        "time_exit": 9,
+        "gap_target": 3
+      },
+      "setups_found": 120,
+      "risk": {
+        "overall_breach": null,
+        "worst_daily_loss_pct": -0.825,
+        "final_equity": 4806.57
+      },
+      "trend_filter": "prior_week",
+      "base": "crt_daily_3rd_mid_ny_killzone",
+      "removed_by_filter": 116,
+      "kept_pct": 50.8,
+      "control_inverted": {
+        "trades": 110,
+        "return_pct": -2.258,
+        "win_rate": 0.6364,
+        "profit_factor": 0.864,
+        "expectancy_r": -0.04
+      },
+      "control_coin_flip": {
+        "seeds": 1,
+        "return_pct_mean": -1.32,
+        "return_pct_min": -1.32,
+        "return_pct_max": -1.32,
+        "expectancy_r_mean": -0.022
+      },
+      "control_random_subset": {
+        "n_draw": 120,
+        "draws": 2000,
+        "return_pct_mean": -4.74,
+        "return_pct_median": -4.73,
+        "return_pct_p05": -8.82,
+        "return_pct_p95": -0.69,
+        "expectancy_r_mean": -0.0801,
+        "expectancy_r_p05": -0.1529,
+        "expectancy_r_p95": -0.01,
+        "note": "random subsets of the same base variant's trades, cut to the filtered trade count; lot-size rounding ignored"
+      }
+    },
+    {
+      "name": "crt_daily_3rd_mid_ny_killzone__trend_prior_day",
+      "trades": 70,
+      "return_pct": -1.895,
+      "final_balance": 4905.23,
+      "win_rate": 0.6571,
+      "profit_factor": 0.708,
+      "max_drawdown_pct": -3.024,
+      "expectancy_usd": -1.35,
+      "expectancy_r": -0.054,
+      "r_stats": {
+        "n": 70,
+        "mean_r": -0.0541,
+        "sd_r": 0.451,
+        "se_r": 0.0539,
+        "t_stat": -1.0,
+        "significant_at_5pct": false
+      },
+      "long_trades": 25,
+      "short_trades": 45,
+      "exit_reasons": {
+        "target": 44,
+        "stop": 13,
+        "time_exit": 7,
+        "gap_target": 6
+      },
+      "setups_found": 77,
+      "risk": {
+        "overall_breach": null,
+        "worst_daily_loss_pct": -0.553,
+        "final_equity": 4905.23
+      },
+      "trend_filter": "prior_day",
+      "base": "crt_daily_3rd_mid_ny_killzone",
+      "removed_by_filter": 159,
+      "kept_pct": 32.6,
+      "control_inverted": {
+        "trades": 71,
+        "return_pct": -1.507,
+        "win_rate": 0.6338,
+        "profit_factor": 0.796,
+        "expectancy_r": -0.042
+      },
+      "control_coin_flip": {
+        "seeds": 1,
+        "return_pct_mean": -0.91,
+        "return_pct_min": -0.91,
+        "return_pct_max": -0.91,
+        "expectancy_r_mean": -0.025
+      },
+      "control_random_subset": {
+        "n_draw": 77,
+        "draws": 2000,
+        "return_pct_mean": -3.07,
+        "return_pct_median": -3.12,
+        "return_pct_p05": -7.14,
+        "return_pct_p95": 1.0,
+        "expectancy_r_mean": -0.0805,
+        "expectancy_r_p05": -0.1913,
+        "expectancy_r_p95": 0.0274,
+        "note": "random subsets of the same base variant's trades, cut to the filtered trade count; lot-size rounding ignored"
+      }
+    }
+  ],
+  "kept_vs_excluded": [
+    {
+      "base": "crt_daily_3rd_mid",
+      "trend_filter": "ema200_daily",
+      "kept": {
+        "setups": 369,
+        "trades": 324,
+        "return_pct": -23.298,
+        "win_rate": 0.534,
+        "profit_factor": 0.573,
+        "expectancy_r": -0.162
+      },
+      "excluded": {
+        "setups": 448,
+        "trades": 412,
+        "return_pct": -14.314,
+        "win_rate": 0.5655,
+        "profit_factor": 0.798,
+        "expectancy_r": -0.073
+      }
+    },
+    {
+      "base": "crt_daily_3rd_mid",
+      "trend_filter": "prior_week",
+      "kept": {
+        "setups": 398,
+        "trades": 359,
+        "return_pct": -12.481,
+        "win_rate": 0.5627,
+        "profit_factor": 0.792,
+        "expectancy_r": -0.072
+      },
+      "excluded": {
+        "setups": 419,
+        "trades": 375,
+        "return_pct": -24.589,
+        "win_rate": 0.5387,
+        "profit_factor": 0.621,
+        "expectancy_r": -0.149
+      }
+    },
+    {
+      "base": "crt_daily_3rd_mid",
+      "trend_filter": "prior_day",
+      "kept": {
+        "setups": 297,
+        "trades": 268,
+        "return_pct": -4.941,
+        "win_rate": 0.6381,
+        "profit_factor": 0.85,
+        "expectancy_r": -0.037
+      },
+      "excluded": {
+        "setups": 520,
+        "trades": 456,
+        "return_pct": -28.061,
+        "win_rate": 0.4978,
+        "profit_factor": 0.679,
+        "expectancy_r": -0.142
+      }
+    },
+    {
+      "base": "crt_daily_3rd_mid_ny_killzone",
+      "trend_filter": "ema200_daily",
+      "kept": {
+        "setups": 105,
+        "trades": 92,
+        "return_pct": -6.854,
+        "win_rate": 0.5761,
+        "profit_factor": 0.494,
+        "expectancy_r": -0.154
+      },
+      "excluded": {
+        "setups": 131,
+        "trades": 123,
+        "return_pct": -1.515,
+        "win_rate": 0.6179,
+        "profit_factor": 0.914,
+        "expectancy_r": -0.023
+      }
+    },
+    {
+      "base": "crt_daily_3rd_mid_ny_killzone",
+      "trend_filter": "prior_week",
+      "kept": {
+        "setups": 120,
+        "trades": 109,
+        "return_pct": -3.869,
+        "win_rate": 0.5963,
+        "profit_factor": 0.769,
+        "expectancy_r": -0.071
+      },
+      "excluded": {
+        "setups": 116,
+        "trades": 107,
+        "return_pct": -5.408,
+        "win_rate": 0.5981,
+        "profit_factor": 0.642,
+        "expectancy_r": -0.103
+      }
+    },
+    {
+      "base": "crt_daily_3rd_mid_ny_killzone",
+      "trend_filter": "prior_day",
+      "kept": {
+        "setups": 77,
+        "trades": 70,
+        "return_pct": -1.895,
+        "win_rate": 0.6571,
+        "profit_factor": 0.708,
+        "expectancy_r": -0.054
+      },
+      "excluded": {
+        "setups": 159,
+        "trades": 143,
+        "return_pct": -6.506,
+        "win_rate": 0.5664,
+        "profit_factor": 0.733,
+        "expectancy_r": -0.092
+      }
+    }
+  ],
+  "note": "No parameter is fitted. The trend filter only removes setups; every other setting matches reports/crt_backtest.json. A trend value of 0 (unknown) counts as disagreement, so the EMA variant loses its first 199 days."
+}

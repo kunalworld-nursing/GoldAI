@@ -60,6 +60,9 @@ GoldAI/
 `docs/crt_rules.md` and `src/crt.py` implement the mechanical half of Sham's
 Candle Range Theory notes and backtest eight variants of it on the same data
 and costs. Every variant loses; the notebook is `notebooks/10_crt_strategy.ipynb`.
+`scripts/run_crt_trend_filter.py` adds a higher-timeframe trend filter (daily
+200-EMA, prior week, prior day) on top of the two flagship variants: the loss
+shrinks to -1.90% in the best case, which is still below doing nothing.
 
 ## Data
 

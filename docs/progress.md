@@ -19,6 +19,17 @@ moves the result only between -31% and -35%. What the backtest cannot
 represent is the discretionary core the notes call essential: draw on
 liquidity, narrative, profiling, orderflow.
 
+### Trend filter on top (same assignment, follow-up)
+
+`scripts/run_crt_trend_filter.py` adds a higher-timeframe trend filter to the
+two flagship variants: only take the CRT when its direction agrees with the
+trend. Three readings tested separately: daily close vs its 200 EMA, prior
+week's candle direction, prior day's candle direction. Every variant still
+loses; best is prior day + NY killzone at -1.90% over 70 trades, still below
+always-HOLD. The filter mostly just trades less: per-trade expectancy stays
+negative, and only `prior_day` beats a random subset of the same size. Its
+mean R of -0.037 (t = -0.93) is indistinguishable from zero.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,
