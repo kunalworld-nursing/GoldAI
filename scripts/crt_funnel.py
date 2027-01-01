@@ -37,6 +37,7 @@ def main() -> int:
                           cfg["backtest"]["commission_per_lot_per_side"]))
     base = crt.find_setups(bars, c)
     disp = crt.trend_state(bars, "displacement_daily")
+    disp4 = crt.trend_state(bars, "displacement_4h")
     prior = crt.trend_state(bars, "prior_day")
     st15 = crt.structure_state(bars, "15M", 3)
     st1h = crt.structure_state(bars, "1H", 3)
@@ -56,6 +57,9 @@ def main() -> int:
         "sessions+bias+M15": step(base, (LONDON, NY), disp, st15),
         "sessions+bias+H1": step(base, (LONDON, NY), disp, st1h),
         "NY+bias+H1(prior day)": step(base, (NY,), prior, st1h),
+        "sessions+4Hbias": step(base, (LONDON, NY), disp4),
+        "sessions+4Hbias+M15": step(base, (LONDON, NY), disp4, st15),
+        "sessions+4Hbias+H1": step(base, (LONDON, NY), disp4, st1h),
     }
     years = sorted({year_of(s) for s in base})
     table = {}

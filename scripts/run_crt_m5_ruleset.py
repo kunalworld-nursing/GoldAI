@@ -125,6 +125,14 @@ GROUPS = {
         spec("m5_h4_3rd_sess_h1_disp_nl", structure=True, structure_tf="1H",
              bias="displacement_daily", no_limit=True),
     ],
+    # displacement bias read on H4 instead of the daily
+    "bias4h": [
+        spec("m5_h4_3rd_sess_4hb_m15_rr25_nl", structure=True, structure_tf="15M",
+             bias="displacement_4h", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_4hb_h1_rr25_nl", structure=True, structure_tf="1H",
+             bias="displacement_4h", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_4hb_rr25_nl", bias="displacement_4h", rr=2.5, no_limit=True),
+    ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
         spec("m5_h4_3rd_purge_h1_bias", session_on="purge", structure=True, bias="prior_day"),
@@ -436,7 +444,10 @@ def merge() -> int:
               f"mean {str(rs.get('return_pct_mean')):>9s}% "
               f"[{rs.get('return_pct_p05')}..{rs.get('return_pct_p95')}]")
 
-    # equity chart of the main variants
+    # equity chart of the main variants (opt-in: it is the memory-heavy step)
+    if not os.environ.get("CRT_CHART"):
+        print("wrote reports/crt_m5_ruleset.json (chart skipped, set CRT_CHART=1 to draw it)")
+        return 0
     try:
         import matplotlib
         matplotlib.use("Agg")

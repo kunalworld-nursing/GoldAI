@@ -115,6 +115,57 @@
         "2025": 4
       },
       "per_year_mean": 5.2
+    },
+    "sessions+4Hbias": {
+      "total": 255,
+      "by_year": {
+        "2015": 23,
+        "2016": 27,
+        "2017": 14,
+        "2018": 26,
+        "2019": 26,
+        "2020": 17,
+        "2021": 29,
+        "2022": 24,
+        "2023": 25,
+        "2024": 20,
+        "2025": 24
+      },
+      "per_year_mean": 23.2
+    },
+    "sessions+4Hbias+M15": {
+      "total": 41,
+      "by_year": {
+        "2015": 3,
+        "2016": 3,
+        "2017": 3,
+        "2018": 3,
+        "2019": 4,
+        "2020": 2,
+        "2021": 3,
+        "2022": 4,
+        "2023": 6,
+        "2024": 3,
+        "2025": 7
+      },
+      "per_year_mean": 3.7
+    },
+    "sessions+4Hbias+H1": {
+      "total": 17,
+      "by_year": {
+        "2015": 2,
+        "2016": 1,
+        "2017": 1,
+        "2018": 1,
+        "2019": 1,
+        "2020": 1,
+        "2021": 3,
+        "2022": 3,
+        "2023": 1,
+        "2024": 1,
+        "2025": 2
+      },
+      "per_year_mean": 1.5
     }
   },
   "note": "counts are setups after each filter, in order; a setup can be removed by any stage, so the columns are not independent"

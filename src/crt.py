@@ -138,6 +138,8 @@ def trend_state(bars: pd.DataFrame, kind: Optional[str], ema_len: int = 200) -> 
     ``prior_week``    direction of the last completed weekly candle
                       (close vs open), weeks starting Monday UTC.
     ``prior_day``     direction of the last completed daily candle (close vs open).
+    ``displacement_4h``  the same displacement reading on completed H4 candles: the
+                      previous H4 candle's close against the candle before it.
     ``displacement_daily``  the previous completed daily candle's close against the
                       candle before it: above that candle's high = +1, below its
                       low = -1, inside its range = 0 (no trade). A close exactly
@@ -167,6 +169,20 @@ def trend_state(bars: pd.DataFrame, kind: Optional[str], ema_len: int = 200) -> 
                          np.where(daily["close"] < daily["open"], -1.0, 0.0))
         prev = pd.Series(state, index=daily.index).shift(1)
         return times.dt.floor("D").map(prev).fillna(0.0).to_numpy(float)
+
+    if kind == "displacement_4h":
+        h4 = build_htf(bars, "4H")
+        state = np.where(
+            h4["close"] > h4["high"].shift(1), 1.0,
+            np.where(h4["close"] < h4["low"].shift(1), -1.0, 0.0))
+        prev = pd.Series(state, index=pd.to_datetime(h4["time"], utc=True)).shift(1)
+        h4_times = pd.to_datetime(h4["time"], utc=True).to_numpy()
+        bar_h4 = np.searchsorted(h4_times, times.to_numpy(), side="right") - 1
+        out = np.zeros(n)
+        ok = bar_h4 - 1 >= 0
+        vals = prev.to_numpy(float)
+        out[ok] = vals[np.clip(bar_h4[ok] - 1, 0, None)]
+        return np.nan_to_num(out)
 
     if kind == "displacement_daily":
         state = np.where(

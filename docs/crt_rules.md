@@ -384,6 +384,48 @@ Still not an edge: the best cell is +4.51% over eleven years on 46 trades with a
 t-statistic of 0.85, and every other cell is a loss or statistically zero.
 
 
+### Bias read on H4 instead of the daily
+
+Same displacement definition, read on completed H4 candles: the previous H4
+candle's close against the candle before it, above its high bullish, below its
+low bearish, inside its range no trade for that H4 window. Everything else as
+the current best settings: no candle limit, 1:2.5 target, London and New York
+sessions, M5 entries.
+
+| Bias | Structure | Trades | Return | Win% | Payoff | Real break-even | PF | Max DD | R/trade | t | Years + | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| H4 | none | 250 | -22.35% | 30.4 | 1.70 | 37.1% | 0.74 | -33.50% | -0.196 | -1.9 | 2/11 | -20.68% |
+| H4 | M15 | 41 | -0.61% | 26.8 | 2.62 | 27.6% | 0.96 | -9.01% | -0.020 | -0.1 | 5/11 | +2.06% |
+| H4 | H1 | 17 | -4.29% | 17.6 | 1.86 | 35.0% | 0.40 | -6.60% | -0.512 | -1.8 | 2/11 | +2.30% |
+| daily | none | 459 | -11.93% | 34.2 | 1.79 | 35.9% | 0.93 | -25.36% | -0.049 | -0.6 | 4/11 | -43.22% |
+| daily | M15 | 95 | +2.92% | 33.7 | 2.14 | 31.9% | 1.08 | -8.15% | +0.068 | 0.4 | 7/11 | -11.85% |
+| daily | H1 | 46 | +4.51% | 39.1 | 2.02 | 33.2% | 1.30 | -4.79% | +0.198 | 0.9 | 7/10 | -8.53% |
+
+The H4 bias is worse than the daily bias in every pairing: fewer trades, worse
+expectancy, and the inverted control turns positive for both structure versions
+(+2.06% and +2.30%), which means the direction it selects is the wrong one on
+that sample. Two of the three H4 cells are also too small to mean anything: 41
+and 17 trades in eleven years.
+
+**Setup funnel with the 4H bias**, against the daily bias:
+
+| Stage | Total | Per year |
+| --- | --- | --- |
+| raw H4 CRT setups | 4964 | 451.3 |
+| inside London or New York | 1739 | 158.1 |
+| + daily displacement bias | 468 | 42.5 |
+| + 4H displacement bias | 255 | 23.2 |
+| + M15 structure (daily bias) | 96 | 8.7 |
+| + M15 structure (4H bias) | 41 | 3.7 |
+| + H1 structure (daily bias) | 47 | 4.3 |
+| + H1 structure (4H bias) | 17 | 1.5 |
+
+The 4H bias removes about twice as many setups as the daily bias at every
+stage. Because an H4 candle is small, its close clears the previous candle far
+less often than a daily close clears a daily candle, so the filter blocks more
+windows and the structure filter then has almost nothing left to choose from.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

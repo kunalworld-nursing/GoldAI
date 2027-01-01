@@ -1,0 +1,56 @@
+{
+  "m5_h4_3rd_sess_4hb_rr25_nl": {
+    "trades": 250,
+    "win_rate": 30.4,
+    "payoff": 1.7,
+    "breakeven_win_pct": 37.1,
+    "avg_hold_h": 3.2,
+    "r": -0.1957,
+    "t": -1.9
+  },
+  "m5_h4_3rd_sess_4hb_m15_rr25_nl": {
+    "trades": 41,
+    "win_rate": 26.8,
+    "payoff": 2.62,
+    "breakeven_win_pct": 27.6,
+    "avg_hold_h": 3.5,
+    "r": -0.0196,
+    "t": -0.06
+  },
+  "m5_h4_3rd_sess_4hb_h1_rr25_nl": {
+    "trades": 17,
+    "win_rate": 17.6,
+    "payoff": 1.86,
+    "breakeven_win_pct": 35.0,
+    "avg_hold_h": 8.3,
+    "r": -0.5118,
+    "t": -1.76
+  },
+  "m5_h4_3rd_sess_disp_rr25_nl": {
+    "trades": 459,
+    "win_rate": 34.2,
+    "payoff": 1.79,
+    "breakeven_win_pct": 35.9,
+    "avg_hold_h": 3.9,
+    "r": -0.0486,
+    "t": -0.63
+  },
+  "m5_h4_3rd_sess_m15_disp_rr25_nl": {
+    "trades": 95,
+    "win_rate": 33.7,
+    "payoff": 2.14,
+    "breakeven_win_pct": 31.9,
+    "avg_hold_h": 6.0,
+    "r": 0.0679,
+    "t": 0.38
+  },
+  "m5_h4_3rd_sess_h1_disp_rr25_nl": {
+    "trades": 46,
+    "win_rate": 39.1,
+    "payoff": 2.02,
+    "breakeven_win_pct": 33.2,
+    "avg_hold_h": 6.4,
+    "r": 0.1979,
+    "t": 0.85
+  }
+}

@@ -64,6 +64,12 @@ on 46 trades (H1 + displacement, 1:2.5, t 0.85), refined ruleset +2.92% on 95
 trades. The mid-range target gains nothing: payoff 0.42-0.52 needs a 70% win
 rate and delivers 63-65%. Still noise, still no edge.
 
+H4 bias instead of daily: worse in every pairing. 255 setups survive (23 a
+year against 42 for the daily bias), the best cell is -0.61% on 41 trades, and
+the inverted control turns positive on both structure versions, so the
+direction it picks is the wrong one. The 4H version is roughly twice as
+restrictive and less informative.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,
