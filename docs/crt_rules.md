@@ -426,6 +426,55 @@ less often than a daily close clears a daily candle, so the filter blocks more
 windows and the structure filter then has almost nothing left to choose from.
 
 
+### Daily range, M5 purge-and-reclaim inside the session, 1:2.5
+
+The range is now the **previous completed daily candle's** high and low, with
+the purge, the reclaim and the entry all happening on M5 inside London or New
+York. That is the existing `reclaim` entry mode: the range candle is yesterday,
+the manipulation happens today, and the entry is the M5 bar after the reclaim.
+
+**The daily range does produce trades this time.** The earlier zero came from
+the `next_candle` entry, which opens the trade at the day's first M5 bar, 00:00
+UTC, outside both sessions. With the reclaim entry the purge and the entry sit
+inside the session, and 2,952 daily-range setups exist, 830 of them inside a
+session. The zero was an artefact of the entry timing, not of the daily range.
+
+| Variant | Trades | Return | Win% | Payoff | PF | Max DD | R/trade | t | Years + | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2.5R target required inside the daily range | 6 | +0.09% | 33.3 | 2.08 | 1.04 | -1.85% | +0.036 | 0.1 | 2/6 | -3.03% |
+| same, without the inside-range test | 8 | -0.89% | 25.0 | 2.15 | 0.72 | -2.29% | -0.219 | -0.4 | 2/8 | -3.95% |
+
+The inside-range test costs two trades (8 down to 6), so it is not what makes
+this ruleset tiny. The structure filter is: 137 setups survive the bias, and
+only 8 of those agree with H1 structure, a 94% cut against the 80% cut it made
+on the H4 range. The reason is structural rather than statistical: a reclaim
+entry fires on the bar right after price swept the previous day's high or low,
+and at that moment the last three completed H1 candles are usually still
+pointing the way the purge went, which is the opposite of the trade. The CRT
+signal and the structure filter fight each other when the entry is on the same
+day as the purge.
+
+All six trades, for transparency: 2015-03-27 long -24.83, 2016-06-23 short
++53.34, 2018-09-07 long -27.86, 2020-05-05 long +59.68, 2022-03-18 long -27.01,
+2024-12-27 long -28.93. The two extra in the unrestricted version are
+2021-06-01 long -27.35 and 2023-11-20 short -21.69.
+
+**Setup funnel, per year:**
+
+| Stage | Total | Per year |
+| --- | --- | --- |
+| daily reclaim, raw | 2952 | 268.4 |
+| + inside London or New York | 830 | 75.5 |
+| + daily displacement bias | 137 | 12.5 |
+| + H1 structure | 8 | 0.7 |
+| + 2.5R target inside the daily range | 6 | 0.5 |
+
+Six trades in eleven years is not a backtest, it is an anecdote. Nothing in
+this table says the ruleset works or fails; it says the rules as written
+together select about one trade every two years, and that the binding
+constraint is the H1 structure filter applied to a same-day reclaim entry.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

@@ -61,6 +61,29 @@ def main() -> int:
         "sessions+4Hbias+M15": step(base, (LONDON, NY), disp4, st15),
         "sessions+4Hbias+H1": step(base, (LONDON, NY), disp4, st1h),
     }
+    # the daily-range ruleset: range = previous completed daily candle, purge and
+    # reclaim inside the session on M5
+    cd = crt.CRTConfig(name="daily", htf="D", entry_mode="reclaim", target="mid",
+                       max_bars_in_trade=None, bar_minutes=5,
+                       initial_balance=float(cfg["backtest"]["initial_balance"]),
+                       risk_per_trade=0.005,
+                       spread_usd=float(cfg["backtest"]["spread_usd"]),
+                       slippage_usd=float(cfg["backtest"]["slippage_usd"]),
+                       commission_per_lot_per_side=float(
+                           cfg["backtest"]["commission_per_lot_per_side"]))
+    dbase = crt.find_setups(bars, cd)
+    d_sess = step(dbase, (LONDON, NY))
+    d_bias = step(dbase, (LONDON, NY), disp)
+    d_struct = step(dbase, (LONDON, NY), disp, st1h)
+    d_rr = crt.apply_rr(d_struct, 2.5, inside_range=True)
+
+    stages = {
+        "daily reclaim, raw": dbase,
+        "daily + sessions": d_sess,
+        "daily + sessions + bias": d_bias,
+        "daily + sessions + bias + H1": d_struct,
+        "daily + ... + 2.5R inside range": d_rr,
+    }
     years = sorted({year_of(s) for s in base})
     table = {}
     for name, setups in stages.items():

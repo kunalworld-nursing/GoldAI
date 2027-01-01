@@ -1,0 +1,92 @@
+{
+  "m5_daily_reclaim_disp_h1_rr25_nl": {
+    "trades": 6,
+    "win_rate": 33.3,
+    "payoff": 2.08,
+    "avg_hold_h": 4.3,
+    "r": 0.0355,
+    "t": 0.05,
+    "trades_list": [
+      {
+        "entry": "2015-03-27 14:55",
+        "dir": "long",
+        "pnl": -24.83
+      },
+      {
+        "entry": "2016-06-23 07:30",
+        "dir": "short",
+        "pnl": 53.34
+      },
+      {
+        "entry": "2018-09-07 13:35",
+        "dir": "long",
+        "pnl": -27.86
+      },
+      {
+        "entry": "2020-05-05 08:15",
+        "dir": "long",
+        "pnl": 59.68
+      },
+      {
+        "entry": "2022-03-18 13:30",
+        "dir": "long",
+        "pnl": -27.01
+      },
+      {
+        "entry": "2024-12-27 13:40",
+        "dir": "long",
+        "pnl": -28.93
+      }
+    ]
+  },
+  "m5_daily_reclaim_disp_h1_rr25_nl_norng": {
+    "trades": 8,
+    "win_rate": 25.0,
+    "payoff": 2.15,
+    "avg_hold_h": 5.3,
+    "r": -0.2189,
+    "t": -0.4,
+    "trades_list": [
+      {
+        "entry": "2015-03-27 14:55",
+        "dir": "long",
+        "pnl": -24.83
+      },
+      {
+        "entry": "2016-06-23 07:30",
+        "dir": "short",
+        "pnl": 53.34
+      },
+      {
+        "entry": "2018-09-07 13:35",
+        "dir": "long",
+        "pnl": -27.86
+      },
+      {
+        "entry": "2020-05-05 08:15",
+        "dir": "long",
+        "pnl": 59.68
+      },
+      {
+        "entry": "2021-06-01 14:55",
+        "dir": "long",
+        "pnl": -27.35
+      },
+      {
+        "entry": "2022-03-18 13:30",
+        "dir": "long",
+        "pnl": -27.01
+      },
+      {
+        "entry": "2023-11-20 07:35",
+        "dir": "short",
+        "pnl": -21.69
+      },
+      {
+        "entry": "2024-12-27 13:40",
+        "dir": "long",
+        "pnl": -28.93
+      }
+    ]
+  }
+}

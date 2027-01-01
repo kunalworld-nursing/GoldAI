@@ -1,0 +1,149 @@
+{
+  "group": "dailyrange",
+  "bars": 770268,
+  "period": {
+    "first": "2015-01-01 23:00:00+00:00",
+    "last": "2025-12-31 21:55:00+00:00"
+  },
+  "costs": {
+    "initial_balance": 5000.0,
+    "risk_per_trade": 0.005,
+    "spread_usd": 0.3,
+    "slippage_usd": 0.05,
+    "commission_per_lot_per_side": 3.5
+  },
+  "sessions_utc": {
+    "london": [
+      7,
+      10
+    ],
+    "new_york": [
+      12,
+      15
+    ],
+    "source": "notes EST table: London Open 02:00-05:00 EST, New York Open 07:00-10:00 EST, converted at the fixed UTC-5 of the feed"
+  },
+  "h1_structure_rule": "last 3 completed H1 candles: strictly rising highs and lows = bullish, strictly falling = bearish, anything else blocks",
+  "variants": [
+    {
+      "name": "m5_daily_reclaim_disp_h1_rr25_nl_norng",
+      "trades": 8,
+      "return_pct": -0.893,
+      "final_balance": 4955.37,
+      "win_rate": 0.25,
+      "profit_factor": 0.717,
+      "max_drawdown_pct": -2.286,
+      "expectancy_usd": -5.58,
+      "expectancy_r": -0.219,
+      "r_stats": {
+        "n": 8,
+        "mean_r": -0.2189,
+        "se_r": 0.5435,
+        "t_stat": -0.4,
+        "significant_at_5pct": false
+      },
+      "long_trades": 6,
+      "short_trades": 2,
+      "exit_reasons": {
+        "stop": 6,
+        "target": 2
+      },
+      "setups_after_filters": 8,
+      "setups_before_filters": 2952,
+      "per_year": [
+        {
+          "year": 2015,
+          "trades": 1,
+          "pnl": -24.83,
+          "wins": 0
+        },
+        {
+          "year": 2016,
+          "trades": 1,
+          "pnl": 53.34,
+          "wins": 1
+        },
+        {
+          "year": 2018,
+          "trades": 1,
+          "pnl": -27.86,
+          "wins": 0
+        },
+        {
+          "year": 2020,
+          "trades": 1,
+          "pnl": 59.68,
+          "wins": 1
+        },
+        {
+          "year": 2021,
+          "trades": 1,
+          "pnl": -27.35,
+          "wins": 0
+        },
+        {
+          "year": 2022,
+          "trades": 1,
+          "pnl": -27.01,
+          "wins": 0
+        },
+        {
+          "year": 2023,
+          "trades": 1,
+          "pnl": -21.69,
+          "wins": 0
+        },
+        {
+          "year": 2024,
+          "trades": 1,
+          "pnl": -28.93,
+          "wins": 0
+        }
+      ],
+      "risk": {
+        "overall_breach": null,
+        "worst_daily_loss_pct": -0.73
+      },
+      "spec": {
+        "name": "m5_daily_reclaim_disp_h1_rr25_nl_norng",
+        "htf": "D",
+        "entry_mode": "reclaim",
+        "sessions": [
+          [
+            7,
+            10
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "session_on": "entry",
+        "structure": true,
+        "bias": "displacement_daily",
+        "max_bars": null,
+        "inverted": true,
+        "target": "mid",
+        "structure_tf": "1H",
+        "rr": 2.5,
+        "no_limit": true,
+        "rr_inside": false
+      },
+      "structure_tf": "1H",
+      "rr": 2.5,
+      "no_limit": true,
+      "rr_inside_range": false,
+      "after_session": 830,
+      "after_bias": 137,
+      "after_structure": 8,
+      "skipped_outside_range": 0,
+      "control_inverted": {
+        "trades": 8,
+        "return_pct": -3.953,
+        "win_rate": 0.0,
+        "profit_factor": 0.0,
+        "expectancy_r": -1.006
+      }
+    }
+  ]
+}

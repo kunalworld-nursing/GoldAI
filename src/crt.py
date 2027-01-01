@@ -476,7 +476,7 @@ def self_dict(cfg, direction, entry_idx, signal_idx, times, entry_ref, stop, tar
     }
 
 
-def apply_rr(setups: List[Dict], rr: float) -> List[Dict]:
+def apply_rr(setups: List[Dict], rr: float, inside_range: bool = False) -> List[Dict]:
     """Replace each setup's target with a fixed multiple of its own stop distance.
 
     Risk is entry to stop as the setup already defines it (stop beyond the
@@ -485,6 +485,10 @@ def apply_rr(setups: List[Dict], rr: float) -> List[Dict]:
     multiple is measured from the signal bar's open; the actual fill carries
     spread and slippage, so a realised win is slightly under rr and a loss
     slightly over 1R, which is what the R column will show.
+
+    With ``inside_range`` the trade is only kept when that target still lies
+    inside the CRT range (between the range low and the range high), which is
+    the reading "the range limits how far the trade can run".
     """
     out = []
     for s in setups:
@@ -493,6 +497,10 @@ def apply_rr(setups: List[Dict], rr: float) -> List[Dict]:
         s2 = dict(s)
         s2["target"] = entry + rr * risk if s["direction"] == "long" else entry - rr * risk
         s2["rr"] = rr
+        if inside_range:
+            lo, hi = float(s["range_low"]), float(s["range_high"])
+            if not (lo <= s2["target"] <= hi):
+                continue
         out.append(s2)
     return out
 

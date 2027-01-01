@@ -70,6 +70,13 @@ the inverted control turns positive on both structure versions, so the
 direction it picks is the wrong one. The 4H version is roughly twice as
 restrictive and less informative.
 
+Daily range with M5 purge-and-reclaim inside the session: the daily range does
+produce trades now (2952 raw, 830 in session), so the earlier zero was purely
+the 00:00 UTC entry. But with the H1 structure filter only 8 setups survive
+(137 -> 8, 94%), because a same-day reclaim entry fires right after the purge,
+when H1 structure still points the other way. Six trades in eleven years with
+the inside-range 2.5R test. Not a backtest, an anecdote.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,
