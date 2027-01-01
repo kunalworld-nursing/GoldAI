@@ -719,3 +719,49 @@ Entry funnel: 57,487 raw M5 breaks, 18,049 agree with the H1 structure (31%),
 13,925 with the daily bias, 7,779 with both, 2,345 of those inside London or New
 York. The filters remove most of the raw signal but cannot fix the cost-to-stop
 ratio, which is the binding constraint.
+
+## Daily-level purge and reclaim, M5 entry
+
+The CRT setup is now read on completed daily candles only: a completed daily
+candle wicks beyond the previous completed daily candle's high or low and closes
+back inside that previous range. The entry is on M5, in the direction of the
+reclaim, at the first M5 bar inside a session window on the **following
+calendar day**, which is the earliest day the completed candle can be acted on.
+The setup is valid for that one day and does not carry into a second one. Stop
+0.25 *daily* ATR beyond the purge candle's extreme, target 2.5R, no candle
+limit, 0.5% risk, same costs.
+
+| Variant | Setups | Trades | Return | Win% | Payoff | PF | Max DD | R/trade | t | Years + | Avg hold | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no structure filter | 1181 | 379 | +14.92% | 33.0 | 2.28 | 1.12 | -11.97% | +0.078 | 1.13 | 7/11 | 91.9h | -28.47% |
+| + daily bias | 408 | 181 | +1.55% | 32.0 | 2.18 | 1.03 | -9.20% | +0.021 | 0.22 | 6/11 | 88.4h | -11.77% |
+| + H1 engine structure | 426 | 185 | +10.32% | 34.6 | 2.26 | 1.19 | -7.59% | +0.110 | 1.16 | 8/11 | 96.0h | -13.03% |
+| + both | 228 | 108 | -0.42% | 30.6 | 2.24 | 0.99 | -7.97% | -0.004 | -0.03 | 5/11 | 84.1h | -9.73% |
+
+This is the first ruleset where the plain version makes money: +14.92% over
+eleven years on 379 trades, 7 of 11 years positive, profit factor 1.12, and the
+inversion loses 28.47%, so the direction carries real information. The H1 engine
+filter improves the per-trade expectancy (+0.110R against +0.078R) and the
+drawdown (-7.59% against -11.97%) while halving the trades. The daily bias hurts
+on its own, and the two together turn it flat.
+
+Funnel: 1,429 raw daily purge-and-reclaim setups, 1,181 of them with an entry
+bar the next day, 408 pass the daily bias, 426 pass the H1 structure, 228 pass
+both.
+
+**Can the sample be judged?** Partly. 379 trades is a real sample, but a
+t-statistic of 1.13 is not significant, and at this effect size it would take
+about 1,190 trades to reach t = 2. Two things stop the rule producing more, and
+neither is a flaw in his rule:
+
+* 614 of the 1,181 setups were skipped only because another position was open.
+  The one-position-at-a-time limit is the engine's risk rule, not part of his
+  setup rule. Testing each setup independently, or allowing one position per
+  direction, would recover most of them.
+* 188 more were skipped because the position fell below the 0.01-lot minimum: a
+  median 15 USD stop on a 5,000 USD account at 0.5% risk is about 0.016 lots, and
+  after a losing streak it is below the broker's smallest size. A larger account
+  or a wider risk allowance recovers those.
+
+The average holding time is 84 to 96 hours, so this is a swing rule rather than
+an intraday one, which is worth knowing before it goes anywhere near execution.

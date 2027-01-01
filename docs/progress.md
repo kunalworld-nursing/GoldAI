@@ -365,3 +365,14 @@ a median of 0.53-0.65 USD on M5 while the round-trip cost is 0.74-2.22 USD, i.e.
 0.57-0.70R of cost before the market moves, so break-even needs a 47% win rate
 against a realised 24-29%. Far worse than the reclaim entry. Sample is more than
 big enough to judge.
+
+## Daily purge+reclaim, M5 entry in session
+
+CRT read on completed daily candles, entry on M5 the next day inside London or
+New York, stop 0.25 daily ATR beyond the purge extreme, 2.5R, no limit.
+Best cell is the plain version: 379 trades, +14.92%, PF 1.12, R +0.078, t 1.13,
+7 of 11 years positive, inverted -28.47%. H1 engine filter: 185 trades, +10.32%,
+R +0.110, 8/11 years. Bias hurts; both together flat. First ruleset in the
+project with a positive return, but t 1.13 is not significant. Sample blockers:
+614 setups skipped because a position was open, 188 for the 0.01-lot minimum.
+Average hold 84-96 hours, so it is a swing rule.

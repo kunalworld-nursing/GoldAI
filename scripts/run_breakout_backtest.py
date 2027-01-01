@@ -22,6 +22,17 @@ from src.risk_manager import RiskConfig, simulate_risk
 CACHE = "/tmp/goldai_breakout_setups.pkl"
 LONDON, NY = (7, 10), (12, 15)
 
+DAILY_VARIANTS = [
+    ("daily_nofilter", dict(trigger="DAILY_RECLAIM", use_h1=False, use_bias=False,
+                            use_session=True)),
+    ("daily_bias", dict(trigger="DAILY_RECLAIM", use_h1=False, use_bias=True,
+                        use_session=True)),
+    ("daily_h1", dict(trigger="DAILY_RECLAIM", use_h1=True, use_bias=False,
+                      use_session=True)),
+    ("daily_both", dict(trigger="DAILY_RECLAIM", use_h1=True, use_bias=True,
+                        use_session=True)),
+]
+
 VARIANTS = [
     ("bos_only", dict(trigger="BOS", use_h1=True, use_bias=True, use_session=False)),
     ("choch_only", dict(trigger="CHoCH", use_h1=True, use_bias=True, use_session=False)),
@@ -49,12 +60,22 @@ def mirror(setups):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=("build", "run"), required=True)
+    ap.add_argument("--stage", choices=("build", "run", "build_daily", "run_daily"),
+                    required=True)
     ap.add_argument("--only", default=None)
     ap.add_argument("--out", default="reports/breakout_backtest.json")
     args = ap.parse_args()
 
     cfg = load_config("configs/base.json")
+    if args.stage == "build_daily":
+        bars = dl.load_m15_csv(os.path.join(cfg["data"]["processed_dir"], "xauusd_m5.csv"))
+        built = bo.build_daily_reclaim_setups(bars, ms.MSConfig(), sessions=(LONDON, NY))
+        with open("/tmp/goldai_daily_reclaim.pkl", "wb") as fh:
+            pickle.dump(built, fh)
+        print("funnel:", json.dumps(built["funnel"], indent=1))
+        print(f"{len(built['setups'])} daily reclaim setups")
+        return 0
+
     if args.stage == "build":
         bars = dl.load_m15_csv(os.path.join(cfg["data"]["processed_dir"], "xauusd_m5.csv"))
         built = bo.build_setups(bars, ms.MSConfig(), sessions=(LONDON, NY))
@@ -64,7 +85,8 @@ def main() -> int:
         print(f"{len(built['setups'])} break entries written to {CACHE}")
         return 0
 
-    with open(CACHE, "rb") as fh:
+    daily = args.stage == "run_daily"
+    with open("/tmp/goldai_daily_reclaim.pkl" if daily else CACHE, "rb") as fh:
         built = pickle.load(fh)
     bars = dl.load_m15_csv(os.path.join(cfg["data"]["processed_dir"], "xauusd_m5.csv"))
     base = dict(initial_balance=float(cfg["backtest"]["initial_balance"]),
@@ -76,9 +98,12 @@ def main() -> int:
     risk_cfg = dict(cfg["risk"])
     risk_cfg.pop("initial_balance", None)
 
-    want = [w.strip() for w in args.only.split(",")] if args.only else [v[0] for v in VARIANTS]
+    table = DAILY_VARIANTS if daily else VARIANTS
+    if daily:
+        args.out = "reports/daily_reclaim_backtest.json"
+    want = [w.strip() for w in args.only.split(",")] if args.only else [v[0] for v in table]
     results = []
-    for name, kw in VARIANTS:
+    for name, kw in table:
         if name not in want:
             continue
         setups = bo.select(built["setups"], **kw)

@@ -87,6 +87,13 @@ reliable answer than the 46-trade cell that looked positive.
 with no CRT range: it wipes the account in every variant, because a 0.25 ATR
 stop on M5 is smaller than the round-trip cost.
 
+## Daily purge and reclaim
+
+`scripts/run_breakout_backtest.py --stage run_daily` reads the CRT setup on
+completed daily candles and enters on M5 the next day: 379 trades, +14.92% over
+eleven years, profit factor 1.12, inverted -28.47%. Not statistically
+significant (t 1.13), but the first positive ruleset in the project.
+
 ## Data
 
 Free, legal XAUUSD M1 history comes from HistData.com and is resampled to

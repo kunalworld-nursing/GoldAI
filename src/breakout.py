@@ -107,6 +107,111 @@ def build_setups(bars: pd.DataFrame, ms_cfg: Optional[ms.MSConfig] = None,
     return {"setups": setups, "funnel": funnel}
 
 
+def build_daily_reclaim_setups(bars: pd.DataFrame, ms_cfg: Optional[ms.MSConfig] = None,
+                               sessions: Optional[Sequence[Tuple[int, int]]] = None,
+                               buffer_atr: float = 0.25, rr: float = 2.5) -> Dict:
+    """The CRT setup read on completed daily candles, entered on M5 the next day.
+
+    A setup exists on day D when that completed daily candle wicks beyond the
+    previous completed daily candle's high or low and closes back inside that
+    previous range. The setup is valid for the following calendar day only
+    (day D+1), which is the earliest day the completed candle can be acted on;
+    it does not carry into a second day. The entry is the first M5 bar of day
+    D+1 whose hour falls inside a session window, at that bar's open.
+
+    The stop sits 0.25 *daily* ATR beyond the purge candle's extreme, because
+    the candle being traded is a daily one. The target is 2.5R.
+    """
+    ms_cfg = ms_cfg or ms.MSConfig()
+    bars = bars.reset_index(drop=True)
+    times = pd.to_datetime(bars["time"], utc=True)
+    day = times.dt.floor("D")
+    daily = (bars.assign(day=day).groupby("day")
+             .agg(open=("open", "first"), high=("high", "max"),
+                  low=("low", "min"), close=("close", "last")).reset_index())
+    d_idx = daily["day"].to_numpy()
+    hi = daily["high"].to_numpy(float)
+    lo = daily["low"].to_numpy(float)
+    cl = daily["close"].to_numpy(float)
+    # daily ATR, computed causally from completed daily candles
+    tr = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - cl[:-1]),
+                                                np.abs(lo[1:] - cl[:-1])))
+    atr = np.full(len(daily), np.nan)
+    if len(tr) >= 14:
+        atr[14] = tr[:14].mean()
+        for i in range(15, len(daily)):
+            atr[i] = (atr[i - 1] * 13 + tr[i - 1]) / 14.0
+
+    h1_dir = ms.direction_series(bars, "1H", ms_cfg)
+    bias = crt.trend_state(bars, "displacement_daily")
+    open_ = bars["open"].to_numpy(float)
+    hours = times.dt.hour.to_numpy()
+    bar_day = day.to_numpy()
+    # day -> bar indices, built once; scanning 770k bars per day would be quadratic
+    from collections import defaultdict
+    day_bars = defaultdict(list)
+    for i, d0 in enumerate(bar_day):
+        day_bars[d0].append(i)
+    day_bars = {k: np.asarray(v, dtype=int) for k, v in day_bars.items()}
+
+    setups: List[Dict] = []
+    funnel = {"raw": 0, "with_entry_bar": 0, "bias_ok": 0, "h1_ok": 0, "both_ok": 0}
+    for d in range(1, len(daily) - 1):
+        prev_hi, prev_lo = hi[d - 1], lo[d - 1]
+        bearish = hi[d] > prev_hi and cl[d] < prev_hi
+        bullish = lo[d] < prev_lo and cl[d] > prev_lo
+        if not (bearish or bullish):
+            continue
+        if not np.isfinite(atr[d]) or atr[d] <= 0:
+            continue
+        funnel["raw"] += 1
+        direction = "short" if bearish else "long"
+        next_day = d_idx[d + 1]
+        idxs = day_bars.get(next_day)
+        if idxs is None or not len(idxs):
+            continue
+        cand = np.array([i for i in idxs
+                         if any(a <= hours[i] < b for a, b in (sessions or ((0, 24),)))],
+                        dtype=int)
+        if not len(cand):
+            continue
+        entry_idx = int(cand[0])
+        entry = float(open_[entry_idx])
+        buf = buffer_atr * float(atr[d])
+        if direction == "short":
+            stop = float(hi[d]) + buf
+            if stop <= entry:
+                continue
+            target = entry - rr * (stop - entry)
+        else:
+            stop = float(lo[d]) - buf
+            if stop >= entry:
+                continue
+            target = entry + rr * (entry - stop)
+        funnel["with_entry_bar"] += 1
+        d_sign = 1 if direction == "long" else -1
+        bias_ok = bool(bias[entry_idx] == d_sign)
+        h1_ok = bool(h1_dir[entry_idx] == d_sign)
+        funnel["bias_ok"] += int(bias_ok)
+        funnel["h1_ok"] += int(h1_ok)
+        funnel["both_ok"] += int(bias_ok and h1_ok)
+        setups.append({
+            "direction": direction, "trigger": "DAILY_RECLAIM",
+            "signal_index": int(day_bars[d_idx[d]][-1]) if d_idx[d] in day_bars else 0,
+            "signal_time": str(d_idx[d]),
+            "entry_index": entry_idx, "entry_time": str(times.iloc[entry_idx]),
+            "entry_price": entry, "stop": stop, "target": target,
+            "atr": float(atr[d]), "daily_atr": float(atr[d]),
+            "broken_level": float(hi[d] if bearish else lo[d]),
+            "h1_ok": h1_ok, "bias_ok": bias_ok,
+            "entry_hour": int(hours[entry_idx]),
+            "session_ok": True,
+            "range_high": float(hi[d]), "range_low": float(lo[d]),
+            "purge_hour": int(hours[entry_idx]), "htf_index": d,
+        })
+    return {"setups": setups, "funnel": funnel}
+
+
 def select(setups: List[Dict], trigger: str = "both", use_h1: bool = True,
            use_bias: bool = True, use_session: bool = False) -> List[Dict]:
     out = []
