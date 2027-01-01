@@ -1,0 +1,186 @@
+{
+  "as_of": "2025-12-31 21:45:00+00:00",
+  "bars": 256953,
+  "config": {
+    "left": 3,
+    "right": 3,
+    "atr_len": 14,
+    "min_swing_sep_atr": 0.5,
+    "weights": {
+      "4H": 0.4,
+      "1H": 0.3,
+      "15M": 0.2,
+      "5M": 0.1
+    },
+    "breakout_lookback": 12,
+    "volatility_quantile": 0.9,
+    "min_swings": 3
+  },
+  "output": {
+    "h4_structure": "BEARISH",
+    "h1_structure": "BULLISH",
+    "m15_structure": "BEARISH",
+    "m5_structure": "BEARISH",
+    "final_bias": "BEARISH",
+    "bias_driver": "4H",
+    "last_bos": {
+      "index": 17534,
+      "time": "2025-12-26 12:00:00+00:00",
+      "kind": "BOS",
+      "direction": "bullish",
+      "level": 4546.245,
+      "swing_index": null
+    },
+    "last_choch": {
+      "index": 17540,
+      "time": "2025-12-29 08:00:00+00:00",
+      "kind": "CHoCH",
+      "direction": "bearish",
+      "level": 4446.325,
+      "swing_index": null
+    },
+    "trend_strength": 0.5,
+    "structure_confidence": 0.75,
+    "alignment_score": -0.4,
+    "market_condition": "HIGH_VOLATILITY",
+    "trade_permission": "NO_TRADE",
+    "per_timeframe": {
+      "4H": {
+        "timeframe": "4H",
+        "structure": "BEARISH",
+        "last_bos": {
+          "index": 17534,
+          "time": "2025-12-26 12:00:00+00:00",
+          "kind": "BOS",
+          "direction": "bullish",
+          "level": 4546.245,
+          "swing_index": null
+        },
+        "last_choch": {
+          "index": 17540,
+          "time": "2025-12-29 08:00:00+00:00",
+          "kind": "CHoCH",
+          "direction": "bearish",
+          "level": 4446.325,
+          "swing_index": null
+        },
+        "hh": 697,
+        "hl": 715,
+        "lh": 641,
+        "ll": 650,
+        "last_swing_high": 4403.998,
+        "last_swing_low": 4273.805,
+        "swings_confirmed": 2705,
+        "trend_strength": 0.5,
+        "structure_confidence": 0.5,
+        "market_condition": "HIGH_VOLATILITY",
+        "trade_permission": "NO_TRADE",
+        "choch_pending": "bearish",
+        "atr": 41.030560012189305,
+        "range_width_atr": 3.17307392249391
+      },
+      "1H": {
+        "timeframe": "1H",
+        "structure": "BULLISH",
+        "last_bos": {
+          "index": 64427,
+          "time": "2025-12-31 05:00:00+00:00",
+          "kind": "BOS",
+          "direction": "bearish",
+          "level": 4285.365,
+          "swing_index": null
+        },
+        "last_choch": {
+          "index": 64435,
+          "time": "2025-12-31 13:00:00+00:00",
+          "kind": "CHoCH",
+          "direction": "bullish",
+          "level": 4345.395,
+          "swing_index": null
+        },
+        "hh": 2383,
+        "hl": 2469,
+        "lh": 2242,
+        "ll": 2258,
+        "last_swing_high": 4353.048,
+        "last_swing_low": 4302.598,
+        "swings_confirmed": 9354,
+        "trend_strength": 0.333,
+        "structure_confidence": 0.333,
+        "market_condition": "HIGH_VOLATILITY",
+        "trade_permission": "NO_TRADE",
+        "choch_pending": "bullish",
+        "atr": 21.84142685496927,
+        "range_width_atr": 2.3098307786847565
+      },
+      "15M": {
+        "timeframe": "15M",
+        "structure": "BEARISH",
+        "last_bos": {
+          "index": 256943,
+          "time": "2025-12-31 19:30:00+00:00",
+          "kind": "BOS",
+          "direction": "bearish",
+          "level": 4310.635,
+          "swing_index": null
+        },
+        "last_choch": {
+          "index": 256827,
+          "time": "2025-12-30 13:30:00+00:00",
+          "kind": "CHoCH",
+          "direction": "bearish",
+          "level": 4379.098,
+          "swing_index": null
+        },
+        "hh": 8910,
+        "hl": 9492,
+        "lh": 8745,
+        "ll": 8545,
+        "last_swing_high": 4324.285,
+        "last_swing_low": 4304.195,
+        "swings_confirmed": 35694,
+        "trend_strength": 0.5,
+        "structure_confidence": 0.5,
+        "market_condition": "HIGH_VOLATILITY",
+        "trade_permission": "NO_TRADE",
+        "choch_pending": null,
+        "atr": 8.479263301949647,
+        "range_width_atr": 2.369309606812284
+      },
+      "5M": {
+        "timeframe": "5M",
+        "structure": "BEARISH",
+        "last_bos": {
+          "index": 256943,
+          "time": "2025-12-31 19:30:00+00:00",
+          "kind": "BOS",
+          "direction": "bearish",
+          "level": 4310.635,
+          "swing_index": null
+        },
+        "last_choch": {
+          "index": 256827,
+          "time": "2025-12-30 13:30:00+00:00",
+          "kind": "CHoCH",
+          "direction": "bearish",
+          "level": 4379.098,
+          "swing_index": null
+        },
+        "hh": 8910,
+        "hl": 9492,
+        "lh": 8745,
+        "ll": 8545,
+        "last_swing_high": 4324.285,
+        "last_swing_low": 4304.195,
+        "swings_confirmed": 35694,
+        "trend_strength": 0.5,
+        "structure_confidence": 0.5,
+        "market_condition": "HIGH_VOLATILITY",
+        "trade_permission": "NO_TRADE",
+        "choch_pending": null,
+        "atr": 8.479263301949647,
+        "range_width_atr": 2.369309606812284
+      }
+    }
+  }
+}

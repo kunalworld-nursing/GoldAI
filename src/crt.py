@@ -71,6 +71,8 @@ class CRTConfig:
     h1_structure: bool = False       # only trade when the structure timeframe agrees
     h1_lookback: int = 3             # completed candles compared for the structure
     structure_tf: str = "1H"         # "1H" or "15M": the timeframe the structure is read on
+    structure_source: str = "candle"  # "candle" = the three-candle HH/HL reading,
+                                      # "engine" = the market structure engine (swings, BOS, CHoCH)
     initial_balance: float = 5000.0
     risk_per_trade: float = 0.005   # the notes' own simple plan uses 0.5%
     spread_usd: float = 0.30
@@ -420,8 +422,13 @@ def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
 
     # filters that need the whole record
     trend = trend_state(bars, cfg.trend_filter, cfg.trend_ema_len)
-    structure = (structure_state(bars, cfg.structure_tf, cfg.h1_lookback)
-                 if cfg.h1_structure else np.zeros(len(bars)))
+    if not cfg.h1_structure:
+        structure = np.zeros(len(bars))
+    elif cfg.structure_source == "engine":
+        from . import market_structure as ms
+        structure = ms.direction_series(bars, cfg.structure_tf, ms.MSConfig())
+    else:
+        structure = structure_state(bars, cfg.structure_tf, cfg.h1_lookback)
     filtered = []
     for s in setups:
         if cfg.trend_filter and not agrees(s, trend):

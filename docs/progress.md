@@ -322,3 +322,20 @@ https://www.kaggle.com/code/ksahil07/goldai-stage-1-xauusd-m15-data-import and e
 numbers to the local run (3,844,807 rows read, 256,953 M15 bars).
 
 Tests: 10 passed (`python -m pytest tests -q`).
+
+## Market structure engine (new module)
+
+`src/market_structure.py` built to Sahil's spec: swings (left/right 3, completed
+candles only), HH/HL/LH/LL classification, close-confirmed BOS, CHoCH as a
+warning that needs a confirmed swing and close to change the trend,
+per-timeframe structure for H4/H1/M15/M5, weighted alignment, market conditions,
+trade permission. 11 tests cover the swing confirmation delay, no repainting, no
+look-ahead, the HH/HL/LH/LL counts, BOS needing a close, CHoCH warning before
+the flip, the higher timeframe winning over lower ones, and the feature schema.
+
+Integrated two ways, both reported honestly: as the CRT structure filter it
+gives 42 trades (-4.67%) on H1 and 13 (+0.56%) on M15, far less restrictive than
+the three-candle rule but still not an edge; as model v2 features it changes
+nothing measurable (test balanced accuracy 0.3600 to 0.3636, folds identical,
+still no trades at the 0.60 threshold, feature-label correlations within
++/-0.014). The v1 ONNX model was not touched. MQL5 side not written or compiled.

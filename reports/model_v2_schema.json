@@ -1,0 +1,137 @@
+{
+  "schema": {
+    "version": 2,
+    "created_for": "GoldAI market structure features",
+    "entry_bar": "the features are read on the last completed higher-timeframe candle",
+    "no_lookahead": "every column is taken from the candle before the bar's own candle, and swings are only admitted once confirmed",
+    "features": [
+      {
+        "name": "structure_dir_4h",
+        "dtype": "int",
+        "range": "{-1,0,1}",
+        "source": "direction_series(4H)",
+        "note": "finalised candle only, mapped onto the entry bar"
+      },
+      {
+        "name": "structure_dir_1h",
+        "dtype": "int",
+        "range": "{-1,0,1}",
+        "source": "direction_series(1H)",
+        "note": "as above"
+      },
+      {
+        "name": "structure_dir_15m",
+        "dtype": "int",
+        "range": "{-1,0,1}",
+        "source": "direction_series(15M)",
+        "note": "as above"
+      },
+      {
+        "name": "hh_count_15m",
+        "dtype": "int",
+        "range": ">=0",
+        "source": "structure_series(15M).hh",
+        "note": "cumulative higher highs"
+      },
+      {
+        "name": "hl_count_15m",
+        "dtype": "int",
+        "range": ">=0",
+        "source": "structure_series(15M).hl",
+        "note": "cumulative higher lows"
+      },
+      {
+        "name": "lh_count_15m",
+        "dtype": "int",
+        "range": ">=0",
+        "source": "structure_series(15M).lh",
+        "note": "cumulative lower highs"
+      },
+      {
+        "name": "ll_count_15m",
+        "dtype": "int",
+        "range": ">=0",
+        "source": "structure_series(15M).ll",
+        "note": "cumulative lower lows"
+      },
+      {
+        "name": "dist_swing_high_atr",
+        "dtype": "float",
+        "range": "real",
+        "source": "structure_series(15M)",
+        "note": "ATR units, signed"
+      },
+      {
+        "name": "dist_swing_low_atr",
+        "dtype": "float",
+        "range": "real",
+        "source": "structure_series(15M)",
+        "note": "ATR units, signed"
+      },
+      {
+        "name": "bos_flag",
+        "dtype": "int",
+        "range": "{-1,0,1}",
+        "source": "structure_series(15M).bos_dir",
+        "note": "close-confirmed only"
+      },
+      {
+        "name": "choch_flag",
+        "dtype": "int",
+        "range": "{-1,0,1}",
+        "source": "structure_series(15M).choch_dir",
+        "note": "warning, not confirmation"
+      },
+      {
+        "name": "mtf_alignment",
+        "dtype": "float",
+        "range": "[-1,1]",
+        "source": "weighted timeframe score",
+        "note": "positive = bullish"
+      },
+      {
+        "name": "range_width_atr",
+        "dtype": "float",
+        "range": ">=0",
+        "source": "structure_series(15M)",
+        "note": "last swing high to low in ATR"
+      }
+    ],
+    "model_v1_untouched": true
+  },
+  "v1_features": [
+    "ret1",
+    "ret3",
+    "ema_gap",
+    "rsi_centered",
+    "atr_pct",
+    "body_atr"
+  ],
+  "v2_features": [
+    "ret1",
+    "ret3",
+    "ema_gap",
+    "rsi_centered",
+    "atr_pct",
+    "body_atr",
+    "structure_dir_4h",
+    "structure_dir_1h",
+    "structure_dir_15m",
+    "hh_count_15m",
+    "hl_count_15m",
+    "lh_count_15m",
+    "ll_count_15m",
+    "dist_swing_high_atr",
+    "dist_swing_low_atr",
+    "bos_flag",
+    "choch_flag",
+    "mtf_alignment",
+    "range_width_atr"
+  ],
+  "labels": {
+    "horizon": 3,
+    "atr_threshold": 0.8
+  },
+  "label_report_rows": null,
+  "rows": 256901
+}

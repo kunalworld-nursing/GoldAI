@@ -1,0 +1,495 @@
+{
+  "rows": 256901,
+  "note": "v1 is the six-feature model already exported to ONNX and left untouched; v2 adds the structure features and is not exported",
+  "results": {
+    "v1_six_features": {
+      "features": [
+        "ret1",
+        "ret3",
+        "ema_gap",
+        "rsi_centered",
+        "atr_pct",
+        "body_atr"
+      ],
+      "validation": {
+        "rows": 38535,
+        "accuracy": 0.3397,
+        "balanced_accuracy": 0.3554,
+        "macro_f1": 0.323,
+        "log_loss": 1.0982,
+        "per_class": {
+          "SELL": {
+            "precision": 0.2105,
+            "recall": 0.3547,
+            "f1": 0.2642,
+            "support": 7632
+          },
+          "HOLD": {
+            "precision": 0.6444,
+            "recall": 0.315,
+            "f1": 0.4232,
+            "support": 22949
+          },
+          "BUY": {
+            "precision": 0.2182,
+            "recall": 0.3965,
+            "f1": 0.2815,
+            "support": 7954
+          }
+        },
+        "confusion_matrix": [
+          [
+            2707,
+            1949,
+            2976
+          ],
+          [
+            7393,
+            7230,
+            8326
+          ],
+          [
+            2759,
+            2041,
+            3154
+          ]
+        ],
+        "threshold": 0.6,
+        "acted_rows": 0,
+        "acted_share": 0.0,
+        "acted_accuracy": null,
+        "class_share_pred": {
+          "SELL": 0.3337,
+          "HOLD": 0.2912,
+          "BUY": 0.3751
+        }
+      },
+      "test": {
+        "rows": 38529,
+        "accuracy": 0.4279,
+        "balanced_accuracy": 0.36,
+        "macro_f1": 0.357,
+        "log_loss": 1.0837,
+        "per_class": {
+          "SELL": {
+            "precision": 0.2003,
+            "recall": 0.2604,
+            "f1": 0.2265,
+            "support": 7331
+          },
+          "HOLD": {
+            "precision": 0.624,
+            "recall": 0.5363,
+            "f1": 0.5768,
+            "support": 22686
+          },
+          "BUY": {
+            "precision": 0.2537,
+            "recall": 0.2832,
+            "f1": 0.2677,
+            "support": 8512
+          }
+        },
+        "confusion_matrix": [
+          [
+            1909,
+            3473,
+            1949
+          ],
+          [
+            5377,
+            12166,
+            5143
+          ],
+          [
+            2243,
+            3858,
+            2411
+          ]
+        ],
+        "threshold": 0.6,
+        "acted_rows": 2,
+        "acted_share": 0.0001,
+        "acted_accuracy": 0.5,
+        "class_share_pred": {
+          "SELL": 0.2473,
+          "HOLD": 0.506,
+          "BUY": 0.2466
+        }
+      },
+      "walk_forward": [
+        {
+          "fold": 1,
+          "train_rows": 102757,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2019-05-08 06:15:00+00:00"
+          ],
+          "test_range": [
+            "2019-05-08 07:15:00+00:00",
+            "2020-08-26 11:15:00+00:00"
+          ],
+          "balanced_accuracy": 0.3616,
+          "accuracy": 0.4561,
+          "macro_f1": 0.36,
+          "log_loss": 1.0709,
+          "acted_share": 0.0109,
+          "acted_accuracy": 0.6776,
+          "per_class_f1": {
+            "SELL": 0.2267,
+            "HOLD": 0.612,
+            "BUY": 0.2412
+          }
+        },
+        {
+          "fold": 2,
+          "train_rows": 133585,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2020-08-26 10:30:00+00:00"
+          ],
+          "test_range": [
+            "2020-08-26 11:30:00+00:00",
+            "2021-12-16 20:15:00+00:00"
+          ],
+          "balanced_accuracy": 0.3748,
+          "accuracy": 0.412,
+          "macro_f1": 0.3616,
+          "log_loss": 1.0892,
+          "acted_share": 0.0,
+          "acted_accuracy": 1.0,
+          "per_class_f1": {
+            "SELL": 0.26,
+            "HOLD": 0.5452,
+            "BUY": 0.2797
+          }
+        },
+        {
+          "fold": 3,
+          "train_rows": 164413,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2021-12-16 19:30:00+00:00"
+          ],
+          "test_range": [
+            "2021-12-16 20:30:00+00:00",
+            "2023-04-27 10:00:00+00:00"
+          ],
+          "balanced_accuracy": 0.3594,
+          "accuracy": 0.3862,
+          "macro_f1": 0.3452,
+          "log_loss": 1.0911,
+          "acted_share": 0.0,
+          "acted_accuracy": null,
+          "per_class_f1": {
+            "SELL": 0.2503,
+            "HOLD": 0.5098,
+            "BUY": 0.2753
+          }
+        },
+        {
+          "fold": 4,
+          "train_rows": 195241,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2023-04-27 09:15:00+00:00"
+          ],
+          "test_range": [
+            "2023-04-27 10:15:00+00:00",
+            "2024-09-11 00:30:00+00:00"
+          ],
+          "balanced_accuracy": 0.3586,
+          "accuracy": 0.3321,
+          "macro_f1": 0.3189,
+          "log_loss": 1.1002,
+          "acted_share": 0.0,
+          "acted_accuracy": null,
+          "per_class_f1": {
+            "SELL": 0.2681,
+            "HOLD": 0.4051,
+            "BUY": 0.2834
+          }
+        },
+        {
+          "fold": 5,
+          "train_rows": 226069,
+          "test_rows": 30829,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2024-09-10 23:45:00+00:00"
+          ],
+          "test_range": [
+            "2024-09-11 00:45:00+00:00",
+            "2025-12-31 21:00:00+00:00"
+          ],
+          "balanced_accuracy": 0.3579,
+          "accuracy": 0.4412,
+          "macro_f1": 0.357,
+          "log_loss": 1.0811,
+          "acted_share": 0.0001,
+          "acted_accuracy": 0.6667,
+          "per_class_f1": {
+            "SELL": 0.2239,
+            "HOLD": 0.5963,
+            "BUY": 0.2506
+          }
+        }
+      ]
+    },
+    "v2_with_structure": {
+      "features": [
+        "ret1",
+        "ret3",
+        "ema_gap",
+        "rsi_centered",
+        "atr_pct",
+        "body_atr",
+        "structure_dir_4h",
+        "structure_dir_1h",
+        "structure_dir_15m",
+        "hh_count_15m",
+        "hl_count_15m",
+        "lh_count_15m",
+        "ll_count_15m",
+        "dist_swing_high_atr",
+        "dist_swing_low_atr",
+        "bos_flag",
+        "choch_flag",
+        "mtf_alignment",
+        "range_width_atr"
+      ],
+      "validation": {
+        "rows": 38535,
+        "accuracy": 0.3078,
+        "balanced_accuracy": 0.3536,
+        "macro_f1": 0.2885,
+        "log_loss": 1.1068,
+        "per_class": {
+          "SELL": {
+            "precision": 0.2428,
+            "recall": 0.1811,
+            "f1": 0.2074,
+            "support": 7632
+          },
+          "HOLD": {
+            "precision": 0.6423,
+            "recall": 0.2321,
+            "f1": 0.341,
+            "support": 22949
+          },
+          "BUY": {
+            "precision": 0.2098,
+            "recall": 0.6476,
+            "f1": 0.317,
+            "support": 7954
+          }
+        },
+        "confusion_matrix": [
+          [
+            1382,
+            1433,
+            4817
+          ],
+          [
+            3041,
+            5327,
+            14581
+          ],
+          [
+            1270,
+            1533,
+            5151
+          ]
+        ],
+        "threshold": 0.6,
+        "acted_rows": 0,
+        "acted_share": 0.0,
+        "acted_accuracy": null,
+        "class_share_pred": {
+          "SELL": 0.1477,
+          "HOLD": 0.2152,
+          "BUY": 0.6371
+        }
+      },
+      "test": {
+        "rows": 38529,
+        "accuracy": 0.3663,
+        "balanced_accuracy": 0.3636,
+        "macro_f1": 0.3184,
+        "log_loss": 1.095,
+        "per_class": {
+          "SELL": {
+            "precision": 0.2269,
+            "recall": 0.1225,
+            "f1": 0.1591,
+            "support": 7331
+          },
+          "HOLD": {
+            "precision": 0.6402,
+            "recall": 0.3508,
+            "f1": 0.4532,
+            "support": 22686
+          },
+          "BUY": {
+            "precision": 0.2374,
+            "recall": 0.6176,
+            "f1": 0.343,
+            "support": 8512
+          }
+        },
+        "confusion_matrix": [
+          [
+            898,
+            2169,
+            4264
+          ],
+          [
+            2108,
+            7958,
+            12620
+          ],
+          [
+            951,
+            2304,
+            5257
+          ]
+        ],
+        "threshold": 0.6,
+        "acted_rows": 1,
+        "acted_share": 0.0,
+        "acted_accuracy": 0.0,
+        "class_share_pred": {
+          "SELL": 0.1027,
+          "HOLD": 0.3226,
+          "BUY": 0.5747
+        }
+      },
+      "walk_forward": [
+        {
+          "fold": 1,
+          "train_rows": 102757,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2019-05-08 06:15:00+00:00"
+          ],
+          "test_range": [
+            "2019-05-08 07:15:00+00:00",
+            "2020-08-26 11:15:00+00:00"
+          ],
+          "balanced_accuracy": 0.3616,
+          "accuracy": 0.4561,
+          "macro_f1": 0.36,
+          "log_loss": 1.0709,
+          "acted_share": 0.0109,
+          "acted_accuracy": 0.6776,
+          "per_class_f1": {
+            "SELL": 0.2267,
+            "HOLD": 0.612,
+            "BUY": 0.2412
+          }
+        },
+        {
+          "fold": 2,
+          "train_rows": 133585,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2020-08-26 10:30:00+00:00"
+          ],
+          "test_range": [
+            "2020-08-26 11:30:00+00:00",
+            "2021-12-16 20:15:00+00:00"
+          ],
+          "balanced_accuracy": 0.3748,
+          "accuracy": 0.412,
+          "macro_f1": 0.3616,
+          "log_loss": 1.0892,
+          "acted_share": 0.0,
+          "acted_accuracy": 1.0,
+          "per_class_f1": {
+            "SELL": 0.26,
+            "HOLD": 0.5452,
+            "BUY": 0.2797
+          }
+        },
+        {
+          "fold": 3,
+          "train_rows": 164413,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2021-12-16 19:30:00+00:00"
+          ],
+          "test_range": [
+            "2021-12-16 20:30:00+00:00",
+            "2023-04-27 10:00:00+00:00"
+          ],
+          "balanced_accuracy": 0.3594,
+          "accuracy": 0.3862,
+          "macro_f1": 0.3452,
+          "log_loss": 1.0911,
+          "acted_share": 0.0,
+          "acted_accuracy": null,
+          "per_class_f1": {
+            "SELL": 0.2503,
+            "HOLD": 0.5098,
+            "BUY": 0.2753
+          }
+        },
+        {
+          "fold": 4,
+          "train_rows": 195241,
+          "test_rows": 30828,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2023-04-27 09:15:00+00:00"
+          ],
+          "test_range": [
+            "2023-04-27 10:15:00+00:00",
+            "2024-09-11 00:30:00+00:00"
+          ],
+          "balanced_accuracy": 0.3586,
+          "accuracy": 0.3321,
+          "macro_f1": 0.3189,
+          "log_loss": 1.1002,
+          "acted_share": 0.0,
+          "acted_accuracy": null,
+          "per_class_f1": {
+            "SELL": 0.2681,
+            "HOLD": 0.4051,
+            "BUY": 0.2834
+          }
+        },
+        {
+          "fold": 5,
+          "train_rows": 226069,
+          "test_rows": 30829,
+          "train_range": [
+            "2015-01-02 11:15:00+00:00",
+            "2024-09-10 23:45:00+00:00"
+          ],
+          "test_range": [
+            "2024-09-11 00:45:00+00:00",
+            "2025-12-31 21:00:00+00:00"
+          ],
+          "balanced_accuracy": 0.3579,
+          "accuracy": 0.4412,
+          "macro_f1": 0.357,
+          "log_loss": 1.0811,
+          "acted_share": 0.0001,
+          "acted_accuracy": 0.6667,
+          "per_class_f1": {
+            "SELL": 0.2239,
+            "HOLD": 0.5963,
+            "BUY": 0.2506
+          }
+        }
+      ]
+    }
+  }
+}

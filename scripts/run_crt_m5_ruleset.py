@@ -59,11 +59,13 @@ DAILY_BARS = 288  # one day in M5 bars
 
 def spec(name, parent=None, htf="4H", entry_mode="next_candle", sessions=BOTH,
          session_on="entry", structure=False, bias=None, max_bars=None, inverted=True,
-         target="mid", structure_tf="1H", rr=None, no_limit=False, rr_inside=False):
+         target="mid", structure_tf="1H", rr=None, no_limit=False, rr_inside=False,
+         structure_source="candle"):
     return dict(name=name, parent=parent, htf=htf, entry_mode=entry_mode,
                 sessions=sessions, session_on=session_on, structure=structure,
                 bias=bias, max_bars=max_bars, inverted=inverted, target=target,
-                structure_tf=structure_tf, rr=rr, no_limit=no_limit, rr_inside=rr_inside)
+                structure_tf=structure_tf, rr=rr, no_limit=no_limit, rr_inside=rr_inside,
+                structure_source=structure_source)
 
 
 GROUPS = {
@@ -153,6 +155,15 @@ GROUPS = {
         spec("m5_daily_reclaim_disp_m15_rr25_nl", htf="D", entry_mode="reclaim",
              structure=True, structure_tf="15M", bias="displacement_daily", rr=2.5,
              no_limit=True, rr_inside=True),
+    ],
+    # market structure engine (swings, BOS, CHoCH) instead of the three-candle reading
+    "engine": [
+        spec("m5_daily_reclaim_disp_ms_h1_rr25_nl", htf="D", entry_mode="reclaim",
+             structure=True, structure_tf="1H", structure_source="engine",
+             bias="displacement_daily", rr=2.5, no_limit=True, rr_inside=True),
+        spec("m5_daily_reclaim_disp_ms_m15_rr25_nl", htf="D", entry_mode="reclaim",
+             structure=True, structure_tf="15M", structure_source="engine",
+             bias="displacement_daily", rr=2.5, no_limit=True, rr_inside=True),
     ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
@@ -288,9 +299,15 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
             kept = [s for s in kept if crt.agrees(s, trend_cache[sp["bias"]])]
         after_bias = len(kept)
         if sp["structure"]:
-            key_tf = (sp["structure_tf"], H1_LOOKBACK)
+            key_tf = (sp["structure_tf"], sp.get("structure_source", "candle"))
             if key_tf not in struct_cache:
-                struct_cache[key_tf] = crt.structure_state(bars, sp["structure_tf"], H1_LOOKBACK)
+                if sp.get("structure_source") == "engine":
+                    from src import market_structure as ms
+                    struct_cache[key_tf] = ms.direction_series(
+                        bars, sp["structure_tf"], ms.MSConfig())
+                else:
+                    struct_cache[key_tf] = crt.structure_state(
+                        bars, sp["structure_tf"], H1_LOOKBACK)
             kept = [s for s in kept if crt.agrees(s, struct_cache[key_tf])]
         skipped_rr = 0
         if sp.get("rr"):

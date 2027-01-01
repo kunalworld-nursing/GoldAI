@@ -70,6 +70,15 @@ is noise, and the retest entry blows the account up on position sizing. The
 refined version (displacement bias plus M15 structure) is in the same script:
 96 trades, -3.06%.
 
+## Market structure engine
+
+`src/market_structure.py` is a standalone engine: confirmed swings, HH/HL/LH/LL,
+close-confirmed BOS, CHoCH with confirmation, H4/H1/M15/M5 classification, a
+weighted bias, market conditions and a trade permission. It is tested for
+causality (no repainting, no look-ahead) and can be used as a filter or a
+feature source. As a CRT filter and as a model v2 feature set it adds no
+measurable edge; see `docs/crt_rules.md`.
+
 ## Data
 
 Free, legal XAUUSD M1 history comes from HistData.com and is resampled to

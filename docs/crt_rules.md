@@ -560,3 +560,75 @@ trades).
   stop.
 * News avoidance, spread widening around releases, and broker-side execution
   differences.
+
+## Market Structure Engine (separate module)
+
+`src/market_structure.py` implements the engine Sahil specified: confirmed
+swings with configurable left/right lookback, HH/HL/LH/LL classification,
+close-confirmed BOS, CHoCH as a warning that needs confirmation, per-timeframe
+classification (H4/H1/M15/M5), a weighted alignment score, market conditions and
+a trade permission. It is independent of the CRT and ML code and can be used as
+a filter, a feature source or on its own.
+
+Design decisions, all visible in the code:
+
+* A swing is only *known* at `index + right`. Every per-bar output is written
+  from that bar's point of view, so nothing is revised and no output uses a
+  candle that had not closed.
+* The first break against the prevailing structure is a CHoCH; a break in the
+  direction of the structure is a BOS. In a neutral structure any break is a BOS.
+* A CHoCH does not change the classification. It changes when a new confirmed
+  swing forms in the new direction and a close breaks it, which is the
+  "subsequent structure confirmation" the spec asks for.
+* `final_bias` follows the highest timeframe that is not neutral, so a lower
+  timeframe can never silently override a confirmed higher one. The weighted
+  score is reported separately as `alignment_score`.
+
+Output on the last bar of the data (`reports/structure_engine.json`): H4 BEARISH,
+H1 BULLISH, M15 BEARISH, M5 BEARISH, final bias BEARISH driven by H4, trend
+strength 0.5, confidence 0.75, alignment -0.4, HIGH_VOLATILITY, NO_TRADE, last
+BOS bullish on 2025-12-26 12:00 at 4546.245, last CHoCH bearish on 2025-12-29
+08:00 at 4446.325. Annotated chart: `reports/structure_engine.png`.
+
+### As a CRT filter
+
+The engine replaces the three-candle reading inside the daily-range reclaim
+ruleset (daily displacement bias, sessions, M5 entries, no candle limit, 1:2.5,
+inside-range test):
+
+| Structure reading | Trades | Return | Win% | PF | Max DD | R/trade | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| three-candle H1 | 6 | +0.09% | 33.3 | 1.04 | -1.85% | +0.036 | -3.03% |
+| three-candle M15 | 3 | -1.79% | 0.0 | 0.00 | -1.95% | -1.203 | +0.82% |
+| engine H1 | 42 | -4.67% | 35.7 | 0.76 | -10.14% | -0.218 | -2.60% |
+| engine M15 | 13 | +0.56% | 38.5 | 1.12 | -2.23% | +0.093 | -1.20% |
+
+The engine is far less restrictive than the three-candle rule (42 and 13 trades
+against 6 and 3), because a swing-based reading persists across many bars while
+a strict three-candle monotone requirement is broken by almost any pullback.
+That also removes the conflict the three-candle rule had with the purge: the
+engine does not flip on the purge bar alone. None of the four cells is
+conclusive: the largest sample, 42 trades, loses 4.67%, and the only positive
+cell is 13 trades.
+
+### Model v2
+
+`scripts/train_structure_model.py` builds a documented v2 schema
+(`reports/model_v2_schema.json`, 13 structure features plus the original six)
+and trains the same logistic-regression pipeline on both feature sets with the
+same walk-forward split. The v1 six-feature model and its ONNX file are
+untouched.
+
+| Features | Val balanced acc | Test balanced acc | Acted share | Fold balanced acc |
+| --- | --- | --- | --- | --- |
+| v1, six features | 0.3554 | 0.3600 | 0.000 | 0.362, 0.375, 0.359, 0.359, 0.358 |
+| v2, plus structure | 0.3536 | 0.3636 | 0.000 | 0.362, 0.375, 0.359, 0.359, 0.358 |
+
+The structure features carry no measurable information about the three-candle
+forward label: their correlation with it is between -0.014 and +0.014, and the
+walk-forward folds are identical to three decimals. The 0.60 probability
+threshold still selects no trades, exactly as in v1.
+
+The MQL5 side of the engine has not been written or compiled. MetaEditor is not
+available in this environment, so the Python implementation is the reference and
+the MQL5 parity check stays `not_run` until an MT5 dump exists.
