@@ -290,6 +290,56 @@ daily setups enter at 00:00 UTC, and the session filter is applied before the
 bias, so no bias can rescue them.
 
 
+### Fixed 1:2.5 risk-reward
+
+Same entries, same stops (beyond the manipulation candle's extreme plus 0.25
+ATR), same sessions, bias and structure rules. Only the target changes: it
+becomes 2.5 times the stop distance instead of the 50% range level. The
+multiple is measured from the signal bar's open, so the fill carries spread and
+slippage and the realised payoff lands under 2.5.
+
+| Variant | Trades | Return | Win% | PF | Max DD | R/trade | t | Years + | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sessions only | 1485 | -77.78% | 34.8 | 0.69 | -80.49% | -0.198 | -6.0 | 1/11 | -77.06% |
+| + displacement bias | 460 | -21.83% | 38.3 | 0.83 | -30.08% | -0.102 | -1.6 | 3/11 | -44.81% |
+| + M15 structure + displacement | 96 | +0.68% | 43.8 | 1.03 | -7.01% | +0.018 | 0.1 | 5/11 | -9.27% |
+| + H1 structure + displacement | 46 | +0.74% | 43.5 | 1.07 | -4.56% | +0.036 | 0.2 | 5/11 | -7.25% |
+| NY only, H1 + prior day | 56 | -1.98% | 37.5 | 0.87 | -5.49% | -0.068 | -0.4 | 6/11 | -8.59% |
+
+**The 28.6% break-even is not the break-even that applies.** On paper a 2.5:1
+target needs 28.6% winners. In the data the realised payoff ratio is 1.30 to
+1.45, because a quarter to nearly half of the trades exit on the one-candle time
+limit before the target is reached, and because costs make the average loss
+slightly larger than 1R while the average win is slightly under 2.5R. The
+break-even win rate that actually applies is 41.9% to 43.5%, which is exactly
+where the two filtered variants land. They clear 28.6% comfortably and clear
+their real break-even by a hair, which is why they end at +0.68% and +0.74%
+rather than at a profit.
+
+Against the mid-range target, 1:2.5 is better in four of five cases
+(-83.03% to -77.78%, -30.21% to -21.83%, -3.06% to +0.68%, -0.68% to +0.74%)
+and worse in one: the New York cell that was +0.68% with the mid-range target
+becomes -1.98% here, on 56 trades. With samples this small, that single flip is
+as much a warning about the size of the samples as it is about the exits.
+
+**Setup funnel per year** (`reports/crt_m5_funnel.json`), the drop from 4,964
+to 96 step by step:
+
+| Stage | Total | Per year |
+| --- | --- | --- |
+| raw H4 CRT setups | 4964 | 451.3 |
+| inside London or New York | 1739 | 158.1 |
+| + displacement bias | 468 | 42.5 |
+| + M15 structure | 96 | 8.7 |
+| + H1 structure (same bias) | 47 | 4.3 |
+| NY only, H1 + prior day | 57 | 5.2 |
+
+The session filter removes about two thirds, the bias another three quarters of
+what is left, and the structure filter most of the remainder. The per-year
+columns are in the JSON and are steady, so the filters are not concentrated in
+one regime.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

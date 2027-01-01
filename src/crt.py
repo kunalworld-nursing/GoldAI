@@ -460,6 +460,27 @@ def self_dict(cfg, direction, entry_idx, signal_idx, times, entry_ref, stop, tar
     }
 
 
+def apply_rr(setups: List[Dict], rr: float) -> List[Dict]:
+    """Replace each setup's target with a fixed multiple of its own stop distance.
+
+    Risk is entry to stop as the setup already defines it (stop beyond the
+    manipulation candle's extreme plus the ATR buffer). The target becomes
+    entry +/- rr * risk, replacing the mid-range or opposite-end target. The
+    multiple is measured from the signal bar's open; the actual fill carries
+    spread and slippage, so a realised win is slightly under rr and a loss
+    slightly over 1R, which is what the R column will show.
+    """
+    out = []
+    for s in setups:
+        entry = float(s["entry_price"])
+        risk = abs(entry - float(s["stop"]))
+        s2 = dict(s)
+        s2["target"] = entry + rr * risk if s["direction"] == "long" else entry - rr * risk
+        s2["rr"] = rr
+        out.append(s2)
+    return out
+
+
 def run_crt_backtest(bars: pd.DataFrame, cfg: CRTConfig,
                      setups: Optional[List[Dict]] = None) -> BacktestResult:
     """Event loop for the CRT setups, with the same cost model as the ML backtester."""

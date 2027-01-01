@@ -59,11 +59,11 @@ DAILY_BARS = 288  # one day in M5 bars
 
 def spec(name, parent=None, htf="4H", entry_mode="next_candle", sessions=BOTH,
          session_on="entry", structure=False, bias=None, max_bars=None, inverted=True,
-         target="mid", structure_tf="1H"):
+         target="mid", structure_tf="1H", rr=None):
     return dict(name=name, parent=parent, htf=htf, entry_mode=entry_mode,
                 sessions=sessions, session_on=session_on, structure=structure,
                 bias=bias, max_bars=max_bars, inverted=inverted, target=target,
-                structure_tf=structure_tf)
+                structure_tf=structure_tf, rr=rr)
 
 
 GROUPS = {
@@ -100,6 +100,17 @@ GROUPS = {
         spec("m5_h4_3rd_sess_m15_prior", structure=True, structure_tf="15M", bias="prior_day"),
         spec("m5_h4_3rd_sess_h1_disp", structure=True, structure_tf="1H",
              bias="displacement_daily"),
+    ],
+    # fixed 1:2.5 risk-reward on the exit, same entries and stops
+    "rr25": [
+        spec("m5_h4_3rd_sess_rr25", rr=2.5),
+        spec("m5_h4_3rd_sess_disp_rr25", bias="displacement_daily", rr=2.5),
+        spec("m5_h4_3rd_sess_m15_disp_rr25", structure=True, structure_tf="15M",
+             bias="displacement_daily", rr=2.5),
+        spec("m5_h4_3rd_sess_h1_disp_rr25", structure=True, structure_tf="1H",
+             bias="displacement_daily", rr=2.5),
+        spec("m5_h4_3rd_ny_h1_bias_rr25", sessions=(NEWYORK_UTC,), structure=True,
+             structure_tf="1H", bias="prior_day", rr=2.5),
     ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
@@ -238,6 +249,8 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
             if key_tf not in struct_cache:
                 struct_cache[key_tf] = crt.structure_state(bars, sp["structure_tf"], H1_LOOKBACK)
             kept = [s for s in kept if crt.agrees(s, struct_cache[key_tf])]
+        if sp.get("rr"):
+            kept = crt.apply_rr(kept, float(sp["rr"]))
         return base, kept, (after_session, after_bias)
 
     for sp in specs:
@@ -251,6 +264,7 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
         s = summarize(res, risk_cfg, ib, sp["name"], len(base), len(kept))
         s.update({"spec": {k: v for k, v in sp.items() if k != "parent"},
                   "structure_tf": sp["structure_tf"] if sp["structure"] else None,
+                  "rr": sp.get("rr"),
                   "after_session": after_session, "after_bias": after_bias,
                   "after_structure": len(kept)})
         if sp["inverted"] and kept:
@@ -375,6 +389,8 @@ def merge() -> int:
     for p in parts:
         with open(p, encoding="utf-8") as fh:
             d = json.load(fh)
+        if "variants" not in d:
+            continue
         variants.extend(d["variants"])
         meta[d["group"]] = {k: d[k] for k in ("bars", "period", "sessions_utc",
                                               "h1_structure_rule")}

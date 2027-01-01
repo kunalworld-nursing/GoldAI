@@ -50,6 +50,14 @@ M15 structure reading is weaker than H1 in every pairing. Full refined ruleset:
 96 trades, -3.06%, R -0.064. Best cell remains New York only with H1 structure
 and prior day at +0.68% on 56 trades, which is noise.
 
+Fixed 1:2.5 risk-reward: better than the mid-range target in four of five
+cases. The refined ruleset reaches +0.68% (96 trades) and the H1 version
++0.74% (46 trades), the only positive cells in the whole project, and both are
+statistically zero (t 0.1 and 0.2). The realised payoff is 1.3-1.45, not 2.5,
+because a third to a half of trades time out before the target, so the real
+break-even win rate is about 42%, not 28.6%, and they clear it by a hair. The
+New York cell that was the best before goes negative with the 2.5 target.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,
