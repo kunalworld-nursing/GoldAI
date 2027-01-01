@@ -199,6 +199,8 @@ def structure_series(bars: pd.DataFrame, cfg: Optional[MSConfig] = None,
     structure = np.zeros(n, dtype=int)
     bos_dir = np.zeros(n, dtype=int)
     choch_dir = np.zeros(n, dtype=int)
+    bos_level = np.full(n, np.nan)
+    choch_level_out = np.full(n, np.nan)
     dist_h = np.full(n, np.nan)
     dist_l = np.full(n, np.nan)
     width = np.full(n, np.nan)
@@ -255,27 +257,33 @@ def structure_series(bars: pd.DataFrame, cfg: Optional[MSConfig] = None,
             if last_hi is not None and id(last_hi) not in broken_high and c > last_hi.price:
                 broken_high.add(id(last_hi))
                 bos_dir[t] = 1
+                bos_level[t] = last_hi.price
             elif last_lo is not None and id(last_lo) not in broken_low and c < last_lo.price:
                 broken_low.add(id(last_lo))
                 choch_dir[t] = -1
                 choch_pending = -1
                 choch_level = last_lo.price
+                choch_level_out[t] = last_lo.price
         elif state == BEARISH:
             if last_lo is not None and id(last_lo) not in broken_low and c < last_lo.price:
                 broken_low.add(id(last_lo))
                 bos_dir[t] = -1
+                bos_level[t] = last_lo.price
             elif last_hi is not None and id(last_hi) not in broken_high and c > last_hi.price:
                 broken_high.add(id(last_hi))
                 choch_dir[t] = 1
                 choch_pending = 1
                 choch_level = last_hi.price
+                choch_level_out[t] = last_hi.price
         else:
             if last_hi is not None and id(last_hi) not in broken_high and c > last_hi.price:
                 broken_high.add(id(last_hi))
                 bos_dir[t] = 1
+                bos_level[t] = last_hi.price
             elif last_lo is not None and id(last_lo) not in broken_low and c < last_lo.price:
                 broken_low.add(id(last_lo))
                 bos_dir[t] = -1
+                bos_level[t] = last_lo.price
 
         # 4. a pending CHoCH only becomes the new classification once structure
         #    confirms it: a NEW confirmed swing in the new direction, broken by a
@@ -285,11 +293,13 @@ def structure_series(bars: pd.DataFrame, cfg: Optional[MSConfig] = None,
             state = BEARISH
             choch_pending = 0
             bos_dir[t] = -1
+            bos_level[t] = known_l[-1].price
         elif choch_pending == 1 and known_h and known_h[-1].price > choch_level \
                 and c > known_h[-1].price and bos_dir[t] == 0:
             state = BULLISH
             choch_pending = 0
             bos_dir[t] = 1
+            bos_level[t] = known_h[-1].price
 
         # 5. outputs for this bar, all from what is known at this bar
         structure[t] = 1 if state == BULLISH else (-1 if state == BEARISH else 0)
@@ -310,6 +320,8 @@ def structure_series(bars: pd.DataFrame, cfg: Optional[MSConfig] = None,
         "bos_dir": bos_dir,
         "choch_dir": choch_dir,
         "choch_pending": pending,
+        "bos_level": bos_level,
+        "choch_level": choch_level_out,
         "hh": out_counts["hh"], "hl": out_counts["hl"],
         "lh": out_counts["lh"], "ll": out_counts["ll"],
         "dist_swing_high_atr": dist_h,

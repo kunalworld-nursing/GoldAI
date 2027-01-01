@@ -81,6 +81,12 @@ measurable edge; see `docs/crt_rules.md`. On the H4-range ruleset its larger
 samples (246 and 295 trades) say the edge is about zero, which is a more
 reliable answer than the 46-trade cell that looked positive.
 
+## M5 break entries
+
+`src/breakout.py` and `scripts/run_breakout_backtest.py` test the BOS/CHoCH entry
+with no CRT range: it wipes the account in every variant, because a 0.25 ATR
+stop on M5 is smaller than the round-trip cost.
+
 ## Data
 
 Free, legal XAUUSD M1 history comes from HistData.com and is resampled to

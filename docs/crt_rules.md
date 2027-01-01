@@ -673,3 +673,49 @@ Dropping the daily bias and letting the engine's final bias alone decide costs a
 great deal (-30.05% on 734 trades against +2.40% on 295), which says the daily
 displacement rule is doing real work and the multi-timeframe bias cannot replace
 it.
+
+## M5 break entries (BOS and CHoCH), no CRT range
+
+The entry changes completely: instead of waiting for a range purge and reclaim,
+the trade is taken on an M5 BOS or CHoCH in the direction of the break, filtered
+by the H1 engine structure and the daily displacement bias.
+
+Rules as implemented (`src/breakout.py`):
+
+* Entry at the open of the bar after the break, because the break is only known
+  once its bar has closed.
+* Stop 0.25 ATR beyond the swing that was broken, on the far side of the trade:
+  a long that breaks a swing high stops 0.25 ATR below that swing high, a short
+  that breaks a swing low stops 0.25 ATR above it. Same buffer as the CRT ruleset.
+* Target 2.5R, no candle limit, 0.5% risk, the same cost model.
+
+| Variant | Setups | Trades | Return | Win% | Payoff | PF | Max DD | R/trade | t | Years + | Avg hold | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BOS only | 5703 | 749 | -99.69% | 26.0 | 0.77 | 0.27 | -99.70% | -1.524 | -15.7 | 0/6 | 1.5h | -99.69% |
+| CHoCH only | 2076 | 529 | -99.54% | 27.2 | 0.35 | 0.13 | -99.55% | -1.782 | -6.0 | 0/8 | 1.4h | -99.45% |
+| both | 7779 | 497 | -99.73% | 24.3 | 0.69 | 0.22 | -99.73% | -2.102 | -6.5 | 0/6 | 1.4h | -99.74% |
+| both, London and New York only | 2345 | 775 | -99.13% | 29.3 | 0.89 | 0.37 | -99.17% | -1.207 | -15.0 | 0/9 | 1.6h | -99.22% |
+| both, no H1 filter | 13925 | 548 | -99.86% | 25.4 | 0.77 | 0.26 | -99.86% | -2.121 | -6.6 | 0/4 | 1.4h | -99.84% |
+| both, no daily bias | 18049 | 581 | -99.91% | 28.7 | 0.77 | 0.31 | -99.91% | -2.082 | -6.2 | 0/5 | 1.4h | -99.92% |
+
+Every cell wipes the account, and so does every inverted control, which means no
+direction of this entry is profitable at this cost.
+
+**Why.** The stop is 0.25 ATR beyond the broken swing, which on M5 is a median of
+0.53 to 0.65 USD. The round-trip cost (0.30 spread plus 0.05 slippage each way,
+3.50 per lot per side) is a median of 0.74 to 2.22 USD, which is **0.57 to 0.70R
+of pure cost before the market moves at all**. A 2.5R gross target with 0.65R of
+cost needs about a 47% win rate to break even; the entry delivers 24 to 29%.
+Thirty to forty percent of the trades are also sized at the 0.01-lot minimum,
+because the risk per trade at a 0.5% target is smaller than one minimum lot at
+that stop distance, and 121 to 157 of every 500 to 750 trades exit on a gap
+through the stop.
+
+The sample is more than big enough to judge: 497 to 775 trades per variant, with
+t-statistics between -6 and -16. This entry is far worse than the reclaim entry
+it replaces, which lost 20% on 106 trades rather than 99% on 500.
+
+Entry funnel: 57,487 raw M5 breaks, 18,049 agree with the H1 structure (31%),
+13,925 with the daily bias, 7,779 with both, 2,345 of those inside London or New
+York. The filters remove most of the raw signal but cannot fix the cost-to-stop
+ratio, which is the binding constraint.

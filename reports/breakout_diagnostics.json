@@ -1,0 +1,104 @@
+{
+  "bos_only": {
+    "trades": 749,
+    "median_stop_usd": 0.584,
+    "median_cost_usd": 1.48,
+    "median_cost_in_R": 0.63,
+    "share_cost_over_stop": 70.5,
+    "min_lot_share": 30.4,
+    "first50_mean_R": -0.878,
+    "first50_win": 34.0,
+    "exits": {
+      "stop": 348,
+      "target": 185,
+      "gap_stop": 157,
+      "gap_target": 50,
+      "stop_same_bar": 9
+    }
+  },
+  "choch_only": {
+    "trades": 529,
+    "median_stop_usd": 0.544,
+    "median_cost_usd": 0.74,
+    "median_cost_in_R": 0.68,
+    "share_cost_over_stop": 68.2,
+    "min_lot_share": 36.1,
+    "first50_mean_R": -3.751,
+    "first50_win": 36.0,
+    "exits": {
+      "stop": 245,
+      "target": 133,
+      "gap_stop": 95,
+      "gap_target": 44,
+      "stop_same_bar": 12
+    }
+  },
+  "both": {
+    "trades": 497,
+    "median_stop_usd": 0.526,
+    "median_cost_usd": 1.11,
+    "median_cost_in_R": 0.7,
+    "share_cost_over_stop": 75.1,
+    "min_lot_share": 34.2,
+    "first50_mean_R": -0.622,
+    "first50_win": 34.0,
+    "exits": {
+      "stop": 205,
+      "gap_stop": 121,
+      "target": 119,
+      "gap_target": 40,
+      "stop_same_bar": 12
+    }
+  },
+  "both_sessions": {
+    "trades": 775,
+    "median_stop_usd": 0.645,
+    "median_cost_usd": 2.22,
+    "median_cost_in_R": 0.57,
+    "share_cost_over_stop": 76.9,
+    "min_lot_share": 19.5,
+    "first50_mean_R": -0.691,
+    "first50_win": 34.0,
+    "exits": {
+      "stop": 358,
+      "target": 190,
+      "gap_stop": 153,
+      "gap_target": 59,
+      "stop_same_bar": 15
+    }
+  },
+  "both_no_h1": {
+    "trades": 548,
+    "median_stop_usd": 0.557,
+    "median_cost_usd": 1.11,
+    "median_cost_in_R": 0.66,
+    "share_cost_over_stop": 75.4,
+    "min_lot_share": 30.1,
+    "first50_mean_R": -0.475,
+    "first50_win": 40.0,
+    "exits": {
+      "stop": 236,
+      "target": 133,
+      "gap_stop": 127,
+      "gap_target": 44,
+      "stop_same_bar": 8
+    }
+  },
+  "both_no_bias": {
+    "trades": 581,
+    "median_stop_usd": 0.604,
+    "median_cost_usd": 1.48,
+    "median_cost_in_R": 0.61,
+    "share_cost_over_stop": 74.7,
+    "min_lot_share": 27.0,
+    "first50_mean_R": -0.634,
+    "first50_win": 38.0,
+    "exits": {
+      "stop": 255,
+      "target": 150,
+      "gap_stop": 126,
+      "gap_target": 44,
+      "stop_same_bar": 6
+    }
+  }
+}

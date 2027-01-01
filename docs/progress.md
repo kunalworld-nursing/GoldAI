@@ -354,3 +354,14 @@ larger samples say the true edge is about zero, so the +4.51% cell was a
 three-candle one (inverting costs 28% against 8.5%). The engine's own gate adds
 nothing, and the daily displacement bias cannot be replaced by the engine's
 multi-timeframe bias.
+
+## M5 break entries (BOS/CHoCH)
+
+New entry tried: M5 BOS or CHoCH in the direction of the break, H1 engine
+structure and daily displacement bias as filters, stop 0.25 ATR beyond the
+broken swing, 2.5R target, no limit. Every variant wipes the account (-99% on
+497 to 775 trades, t -6 to -16), and so does every inversion. Cause: the stop is
+a median of 0.53-0.65 USD on M5 while the round-trip cost is 0.74-2.22 USD, i.e.
+0.57-0.70R of cost before the market moves, so break-even needs a 47% win rate
+against a realised 24-29%. Far worse than the reclaim entry. Sample is more than
+big enough to judge.

@@ -1,0 +1,317 @@
+{
+  "funnel": {
+    "raw": 57487,
+    "h1_agrees": 18049,
+    "bias_agrees": 13925,
+    "both_agree": 7779,
+    "both_agree_and_session": 2345,
+    "bos": 41946,
+    "choch": 15541
+  },
+  "variants": [
+    {
+      "name": "bos_only",
+      "filters": {
+        "trigger": "BOS",
+        "use_h1": true,
+        "use_bias": true,
+        "use_session": false
+      },
+      "setups": 5703,
+      "trades": 749,
+      "return_pct": -99.695,
+      "win_rate": 0.2603,
+      "payoff": 0.77,
+      "profit_factor": 0.271,
+      "max_drawdown_pct": -99.697,
+      "expectancy_r": -1.5237,
+      "t_stat": -15.74,
+      "avg_hold_hours": 0.3,
+      "years_positive": "0/6",
+      "worst_year": [
+        2015,
+        -4766.27
+      ],
+      "per_year": {
+        "2015": -4766.27,
+        "2016": -182.52,
+        "2017": -31.18,
+        "2018": -2.39,
+        "2019": -1.44,
+        "2023": -1.02
+      },
+      "inverted": {
+        "trades": 732,
+        "return_pct": -99.685,
+        "expectancy_r": -1.533
+      },
+      "exit_reasons": {
+        "stop": 348,
+        "target": 185,
+        "gap_stop": 157,
+        "gap_target": 50,
+        "stop_same_bar": 9
+      },
+      "overall_breach": {
+        "time": "2015-01-07 02:40:00+00:00",
+        "equity": 4738.59,
+        "kind": "internal_overall_stop"
+      }
+    },
+    {
+      "name": "choch_only",
+      "filters": {
+        "trigger": "CHoCH",
+        "use_h1": true,
+        "use_bias": true,
+        "use_session": false
+      },
+      "setups": 2076,
+      "trades": 529,
+      "return_pct": -99.543,
+      "win_rate": 0.2722,
+      "payoff": 0.35,
+      "profit_factor": 0.132,
+      "max_drawdown_pct": -99.552,
+      "expectancy_r": -1.7823,
+      "t_stat": -6.01,
+      "avg_hold_hours": 0.3,
+      "years_positive": "0/8",
+      "worst_year": [
+        2015,
+        -4613.56
+      ],
+      "per_year": {
+        "2015": -4613.56,
+        "2016": -259.76,
+        "2017": -79.25,
+        "2018": -17.29,
+        "2019": -5.77,
+        "2021": -0.82,
+        "2022": -0.18,
+        "2023": -0.58
+      },
+      "inverted": {
+        "trades": 669,
+        "return_pct": -99.446,
+        "expectancy_r": -1.489
+      },
+      "exit_reasons": {
+        "stop": 245,
+        "target": 133,
+        "gap_stop": 95,
+        "gap_target": 44,
+        "stop_same_bar": 12
+      },
+      "overall_breach": {
+        "time": "2015-02-11 03:25:00+00:00",
+        "equity": 4796.17,
+        "kind": "internal_overall_stop"
+      }
+    },
+    {
+      "name": "both",
+      "filters": {
+        "trigger": "both",
+        "use_h1": true,
+        "use_bias": true,
+        "use_session": false
+      },
+      "setups": 7779,
+      "trades": 497,
+      "return_pct": -99.731,
+      "win_rate": 0.2435,
+      "payoff": 0.69,
+      "profit_factor": 0.221,
+      "max_drawdown_pct": -99.732,
+      "expectancy_r": -2.1021,
+      "t_stat": -6.49,
+      "avg_hold_hours": 0.3,
+      "years_positive": "0/6",
+      "worst_year": [
+        2015,
+        -4959.82
+      ],
+      "per_year": {
+        "2015": -4959.82,
+        "2016": -17.8,
+        "2017": -5.99,
+        "2018": -0.82,
+        "2019": -1.13,
+        "2023": -1.02
+      },
+      "inverted": {
+        "trades": 702,
+        "return_pct": -99.739,
+        "expectancy_r": -1.653
+      },
+      "exit_reasons": {
+        "stop": 205,
+        "gap_stop": 121,
+        "target": 119,
+        "gap_target": 40,
+        "stop_same_bar": 12
+      },
+      "overall_breach": {
+        "time": "2015-01-06 07:25:00+00:00",
+        "equity": 4789.19,
+        "kind": "internal_overall_stop"
+      }
+    },
+    {
+      "name": "both_sessions",
+      "filters": {
+        "trigger": "both",
+        "use_h1": true,
+        "use_bias": true,
+        "use_session": true
+      },
+      "setups": 2345,
+      "trades": 775,
+      "return_pct": -99.126,
+      "win_rate": 0.2929,
+      "payoff": 0.89,
+      "profit_factor": 0.371,
+      "max_drawdown_pct": -99.169,
+      "expectancy_r": -1.2068,
+      "t_stat": -14.99,
+      "avg_hold_hours": 0.4,
+      "years_positive": "0/9",
+      "worst_year": [
+        2015,
+        -2909.14
+      ],
+      "per_year": {
+        "2015": -2909.14,
+        "2016": -1318.5,
+        "2017": -564.54,
+        "2018": -127.44,
+        "2019": -28.53,
+        "2020": -0.56,
+        "2021": -2.7,
+        "2022": -0.63,
+        "2023": -4.26
+      },
+      "inverted": {
+        "trades": 678,
+        "return_pct": -99.217,
+        "expectancy_r": -1.394
+      },
+      "exit_reasons": {
+        "stop": 358,
+        "target": 190,
+        "gap_stop": 153,
+        "gap_target": 59,
+        "stop_same_bar": 15
+      },
+      "overall_breach": {
+        "time": "2015-02-11 09:50:00+00:00",
+        "equity": 4793.76,
+        "kind": "internal_overall_stop"
+      }
+    },
+    {
+      "name": "both_no_h1",
+      "filters": {
+        "trigger": "both",
+        "use_h1": false,
+        "use_bias": true,
+        "use_session": false
+      },
+      "setups": 13925,
+      "trades": 548,
+      "return_pct": -99.863,
+      "win_rate": 0.2536,
+      "payoff": 0.77,
+      "profit_factor": 0.261,
+      "max_drawdown_pct": -99.864,
+      "expectancy_r": -2.1208,
+      "t_stat": -6.6,
+      "avg_hold_hours": 0.3,
+      "years_positive": "0/4",
+      "worst_year": [
+        2015,
+        -4977.79
+      ],
+      "per_year": {
+        "2015": -4977.79,
+        "2016": -5.68,
+        "2017": -5.28,
+        "2019": -4.45
+      },
+      "inverted": {
+        "trades": 780,
+        "return_pct": -99.844,
+        "expectancy_r": -1.616
+      },
+      "exit_reasons": {
+        "stop": 236,
+        "target": 133,
+        "gap_stop": 127,
+        "gap_target": 44,
+        "stop_same_bar": 8
+      },
+      "overall_breach": {
+        "time": "2015-01-06 07:25:00+00:00",
+        "equity": 4789.19,
+        "kind": "internal_overall_stop"
+      }
+    },
+    {
+      "name": "both_no_bias",
+      "filters": {
+        "trigger": "both",
+        "use_h1": true,
+        "use_bias": false,
+        "use_session": false
+      },
+      "setups": 18049,
+      "trades": 581,
+      "return_pct": -99.908,
+      "win_rate": 0.2874,
+      "payoff": 0.77,
+      "profit_factor": 0.312,
+      "max_drawdown_pct": -99.91,
+      "expectancy_r": -2.0817,
+      "t_stat": -6.18,
+      "avg_hold_hours": 0.3,
+      "years_positive": "0/5",
+      "worst_year": [
+        2015,
+        -4983.12
+      ],
+      "per_year": {
+        "2015": -4983.12,
+        "2016": -1.04,
+        "2017": -4.98,
+        "2018": -0.4,
+        "2019": -5.77
+      },
+      "inverted": {
+        "trades": 733,
+        "return_pct": -99.92,
+        "expectancy_r": -1.852
+      },
+      "exit_reasons": {
+        "stop": 255,
+        "target": 150,
+        "gap_stop": 126,
+        "gap_target": 44,
+        "stop_same_bar": 6
+      },
+      "overall_breach": {
+        "time": "2015-01-07 09:30:00+00:00",
+        "equity": 4789.34,
+        "kind": "internal_overall_stop"
+      }
+    }
+  ],
+  "rule": {
+    "stop": "0.25 ATR beyond the broken swing, far side of the trade",
+    "target": "2.5R",
+    "entry": "open of the bar after the break",
+    "bias": "daily displacement",
+    "structure": "H1 market structure engine",
+    "sessions": "London 07:00-10:00 UTC, New York 12:00-15:00 UTC"
+  }
+}
