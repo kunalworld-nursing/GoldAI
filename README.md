@@ -55,6 +55,12 @@ GoldAI/
   mql5/         MQL5 EA and parity fixtures (stage 9)
 ```
 
+## Beyond the ML baseline: CRT
+
+`docs/crt_rules.md` and `src/crt.py` implement the mechanical half of Sham's
+Candle Range Theory notes and backtest eight variants of it on the same data
+and costs. Every variant loses; the notebook is `notebooks/10_crt_strategy.ipynb`.
+
 ## Data
 
 Free, legal XAUUSD M1 history comes from HistData.com and is resampled to

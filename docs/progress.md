@@ -1,5 +1,24 @@
 # Progress log
 
+## CRT - Candle Range Theory backtest (separate assignment, complete)
+
+Sahil asked for Sham's CRT notes (90-page scanned PDF, OCR'd) to be turned into
+a backtest on gold. The rules were extracted and split into mechanical and
+discretionary in `docs/crt_rules.md`; the mechanical half was implemented as
+eight variants in `src/crt.py` and run through `scripts/run_crt_backtest.py`.
+
+Result: every variant loses. Best is the conformational third-candle reading
+filtered to the New York killzone (210 trades, -8.35%, PF 0.72). The flagship
+loses 30.96% and is no better than a coin flip on the same entries (-37.06%);
+inverting every setup does better (-18.91%). Buy-and-hold gold over the same
+period: +263.93%.
+
+The notes never define a stop; the one used here (beyond the manipulation
+candle's extreme plus 0.25 ATR) was checked with a 0-1 ATR sensitivity that
+moves the result only between -31% and -35%. What the backtest cannot
+represent is the discretionary core the notes call essential: draw on
+liquidity, narrative, profiling, orderflow.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,
