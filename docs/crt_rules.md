@@ -475,6 +475,43 @@ together select about one trade every two years, and that the binding
 constraint is the H1 structure filter applied to a same-day reclaim entry.
 
 
+### Daily range, no structure filter
+
+The H1 structure filter is removed. What is left: range = previous completed
+daily candle, purge and reclaim on M5, daily displacement bias, London and New
+York sessions, M5 entry, no candle limit, 1:2.5 target with the inside-daily-
+range test, 0.5% risk, same costs.
+
+| Variant | Trades | Return | Win% | Payoff | Real break-even | PF | Max DD | R/trade | t | Years + | Avg hold | Worst year | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| bias, inside-range test | 106 | -20.19% | 26.4 | 1.54 | 39.4% | 0.55 | -26.19% | -0.419 | -2.7 | 4/11 | 2.5h | -600.15 (2018) | -16.97% |
+| bias, no inside-range test | 137 | -17.75% | 29.2 | 1.63 | 38.0% | 0.67 | -23.54% | -0.279 | -2.0 | 4/11 | 5.0h | -605.39 (2018) | -14.88% |
+| no bias (sessions only) | 618 | -67.73% | 29.9 | 1.40 | 41.7% | 0.60 | -68.97% | -0.359 | -5.3 | 1/11 | 2.7h | -662.17 (2018) | -62.26% |
+
+**This version has enough trades to judge, and the verdict is a loss.** 106
+trades with a t-statistic of -2.7 is a measured negative edge, not noise, and
+the 618-trade version is negative at -5.3. The 2.5R target is reached: winners
+average +2.08R against -1.31R for losers, because the fixed spread, slippage and
+commission cost more R on a tight stop than on a wide one. That makes the
+realised payoff 1.54 instead of 2.5, which needs a 39.4% win rate to break
+even. The strategy delivers 26.4%.
+
+What each remaining rule removes, per year:
+
+| Stage | Total | Per year |
+| --- | --- | --- |
+| daily reclaim, raw | 2952 | 268.4 |
+| + inside London or New York | 830 | 75.5 |
+| + daily displacement bias | 137 | 12.5 |
+| + 2.5R target inside the daily range | 106 | 9.6 |
+| sessions only, no bias, inside-range test | 642 | 58.4 |
+
+The session filter removes 72% of the raw setups, the bias removes 83% of what
+is left, and the inside-range test removes 23% (188 setups when there is no
+bias filter in front of it). Year by year the bias version is 4 of 11 positive,
+with 2018 the worst at -600 USD and 2023 the best at +191 USD.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

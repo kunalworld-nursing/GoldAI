@@ -77,6 +77,13 @@ the 00:00 UTC entry. But with the H1 structure filter only 8 setups survive
 when H1 structure still points the other way. Six trades in eleven years with
 the inside-range 2.5R test. Not a backtest, an anecdote.
 
+With the structure filter removed the sample becomes testable: 106 trades,
+-20.19%, R -0.419 (t -2.66), 4 of 11 years positive, worst year 2018 at -600
+USD. Without the inside-range test 137 trades, -17.75%, R -0.279. Without the
+bias 618 trades, -67.73%, R -0.359 (t -5.30). Winners average +2.08R and losers
+-1.31R, so the realised payoff is 1.54, not 2.5, and 26.4% winners cannot cover
+a 39.4% break-even. Measured negative edge, not noise.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,

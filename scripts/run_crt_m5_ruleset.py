@@ -142,6 +142,15 @@ GROUPS = {
              structure=True, structure_tf="1H", bias="displacement_daily", rr=2.5,
              no_limit=True, rr_inside=False),
     ],
+    # daily range with no structure filter at all
+    "nostruct": [
+        spec("m5_daily_reclaim_disp_rr25_nl", htf="D", entry_mode="reclaim",
+             bias="displacement_daily", rr=2.5, no_limit=True, rr_inside=True),
+        spec("m5_daily_reclaim_disp_rr25_nl_norng", htf="D", entry_mode="reclaim",
+             bias="displacement_daily", rr=2.5, no_limit=True, rr_inside=False),
+        spec("m5_daily_reclaim_rr25_nl_nobias", htf="D", entry_mode="reclaim",
+             rr=2.5, no_limit=True, rr_inside=True),
+    ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
         spec("m5_h4_3rd_purge_h1_bias", session_on="purge", structure=True, bias="prior_day"),

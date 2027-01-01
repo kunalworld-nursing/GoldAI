@@ -83,6 +83,8 @@ def main() -> int:
         "daily + sessions + bias": d_bias,
         "daily + sessions + bias + H1": d_struct,
         "daily + ... + 2.5R inside range": d_rr,
+        "daily + sessions only (no bias)": d_sess,
+        "daily + sessions + 2.5R inside range (no bias)": crt.apply_rr(d_sess, 2.5, inside_range=True),
     }
     years = sorted({year_of(s) for s in base})
     table = {}

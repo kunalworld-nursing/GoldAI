@@ -1,0 +1,197 @@
+{
+  "m5_daily_reclaim_disp_rr25_nl": {
+    "label": "disp bias, inside range",
+    "trades": 106,
+    "win_rate": 26.4,
+    "payoff": 1.54,
+    "avg_hold_h": 2.5,
+    "min_lot_share_pct": 3.8,
+    "avg_stop_usd": 3.24,
+    "r": -0.4186,
+    "t": -2.66,
+    "years_traded": 11,
+    "years_positive": 4,
+    "worst_year": {
+      "2018": {
+        "trades": 16,
+        "pnl": -600.15
+      }
+    },
+    "by_year": {
+      "2015": {
+        "trades": 10,
+        "pnl": -85.61
+      },
+      "2016": {
+        "trades": 9,
+        "pnl": -39.61
+      },
+      "2017": {
+        "trades": 5,
+        "pnl": 83.93
+      },
+      "2018": {
+        "trades": 16,
+        "pnl": -600.15
+      },
+      "2019": {
+        "trades": 9,
+        "pnl": -213.96
+      },
+      "2020": {
+        "trades": 6,
+        "pnl": -56.18
+      },
+      "2021": {
+        "trades": 9,
+        "pnl": 0.23
+      },
+      "2022": {
+        "trades": 11,
+        "pnl": -251.93
+      },
+      "2023": {
+        "trades": 14,
+        "pnl": 191.02
+      },
+      "2024": {
+        "trades": 8,
+        "pnl": -43.72
+      },
+      "2025": {
+        "trades": 9,
+        "pnl": 6.45
+      }
+    }
+  },
+  "m5_daily_reclaim_disp_rr25_nl_norng": {
+    "label": "disp bias, no inside-range",
+    "trades": 137,
+    "win_rate": 29.2,
+    "payoff": 1.63,
+    "avg_hold_h": 5.0,
+    "min_lot_share_pct": 6.6,
+    "avg_stop_usd": 4.18,
+    "r": -0.2786,
+    "t": -2.01,
+    "years_traded": 11,
+    "years_positive": 4,
+    "worst_year": {
+      "2018": {
+        "trades": 19,
+        "pnl": -605.39
+      }
+    },
+    "by_year": {
+      "2015": {
+        "trades": 16,
+        "pnl": -163.05
+      },
+      "2016": {
+        "trades": 11,
+        "pnl": 55.66
+      },
+      "2017": {
+        "trades": 7,
+        "pnl": 172.53
+      },
+      "2018": {
+        "trades": 19,
+        "pnl": -605.39
+      },
+      "2019": {
+        "trades": 10,
+        "pnl": -231.17
+      },
+      "2020": {
+        "trades": 9,
+        "pnl": -63.21
+      },
+      "2021": {
+        "trades": 13,
+        "pnl": -27.54
+      },
+      "2022": {
+        "trades": 17,
+        "pnl": -181.73
+      },
+      "2023": {
+        "trades": 16,
+        "pnl": 209.63
+      },
+      "2024": {
+        "trades": 9,
+        "pnl": -57.1
+      },
+      "2025": {
+        "trades": 10,
+        "pnl": 3.81
+      }
+    }
+  },
+  "m5_daily_reclaim_rr25_nl_nobias": {
+    "label": "no bias, inside range",
+    "trades": 618,
+    "win_rate": 29.9,
+    "payoff": 1.4,
+    "avg_hold_h": 2.7,
+    "min_lot_share_pct": 9.2,
+    "avg_stop_usd": 2.59,
+    "r": -0.3586,
+    "t": -5.3,
+    "years_traded": 11,
+    "years_positive": 1,
+    "worst_year": {
+      "2018": {
+        "trades": 72,
+        "pnl": -662.17
+      }
+    },
+    "by_year": {
+      "2015": {
+        "trades": 68,
+        "pnl": -532.2
+      },
+      "2016": {
+        "trades": 56,
+        "pnl": -579.84
+      },
+      "2017": {
+        "trades": 53,
+        "pnl": -347.46
+      },
+      "2018": {
+        "trades": 72,
+        "pnl": -662.17
+      },
+      "2019": {
+        "trades": 54,
+        "pnl": -388.25
+      },
+      "2020": {
+        "trades": 54,
+        "pnl": -363.08
+      },
+      "2021": {
+        "trades": 65,
+        "pnl": -148.79
+      },
+      "2022": {
+        "trades": 60,
+        "pnl": -262.69
+      },
+      "2023": {
+        "trades": 56,
+        "pnl": 15.57
+      },
+      "2024": {
+        "trades": 50,
+        "pnl": -80.84
+      },
+      "2025": {
+        "trades": 30,
+        "pnl": -36.72
+      }
+    }
+  }
+}

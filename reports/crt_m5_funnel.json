@@ -98,6 +98,40 @@
         "2025": 0
       },
       "per_year_mean": 0.5
+    },
+    "daily + sessions only (no bias)": {
+      "total": 830,
+      "by_year": {
+        "2015": 83,
+        "2016": 77,
+        "2017": 72,
+        "2018": 83,
+        "2019": 70,
+        "2020": 75,
+        "2021": 85,
+        "2022": 84,
+        "2023": 76,
+        "2024": 71,
+        "2025": 54
+      },
+      "per_year_mean": 75.5
+    },
+    "daily + sessions + 2.5R inside range (no bias)": {
+      "total": 642,
+      "by_year": {
+        "2015": 68,
+        "2016": 57,
+        "2017": 54,
+        "2018": 72,
+        "2019": 54,
+        "2020": 56,
+        "2021": 66,
+        "2022": 61,
+        "2023": 57,
+        "2024": 54,
+        "2025": 43
+      },
+      "per_year_mean": 58.4
     }
   },
   "note": "counts are setups after each filter, in order; a setup can be removed by any stage, so the columns are not independent"
