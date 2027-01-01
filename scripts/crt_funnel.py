@@ -83,6 +83,9 @@ def main() -> int:
         "daily + sessions + bias": d_bias,
         "daily + sessions + bias + H1": d_struct,
         "daily + ... + 2.5R inside range": d_rr,
+        "daily + sessions + bias + M15": step(dbase, (LONDON, NY), disp, st15),
+        "daily + sessions + bias + M15 + range": crt.apply_rr(
+            step(dbase, (LONDON, NY), disp, st15), 2.5, inside_range=True),
         "daily + sessions only (no bias)": d_sess,
         "daily + sessions + 2.5R inside range (no bias)": crt.apply_rr(d_sess, 2.5, inside_range=True),
     }

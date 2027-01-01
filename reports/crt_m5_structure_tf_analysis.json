@@ -1,0 +1,39 @@
+{
+  "m5_daily_reclaim_disp_rr25_nl": {
+    "trades": 106,
+    "win_rate": 26.4,
+    "payoff": 1.54,
+    "avg_hold_h": 2.5,
+    "r": -0.4186,
+    "t": -2.66,
+    "exits": {
+      "stop": 71,
+      "target": 28,
+      "gap_stop": 5,
+      "stop_same_bar": 2
+    }
+  },
+  "m5_daily_reclaim_disp_m15_rr25_nl": {
+    "trades": 3,
+    "win_rate": 0.0,
+    "payoff": null,
+    "avg_hold_h": 2.5,
+    "r": -1.2033,
+    "t": -2.93,
+    "exits": {
+      "stop": 3
+    }
+  },
+  "m5_daily_reclaim_disp_h1_rr25_nl": {
+    "trades": 6,
+    "win_rate": 33.3,
+    "payoff": 2.08,
+    "avg_hold_h": 4.3,
+    "r": 0.0355,
+    "t": 0.05,
+    "exits": {
+      "stop": 4,
+      "target": 2
+    }
+  }
+}

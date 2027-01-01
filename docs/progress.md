@@ -84,6 +84,13 @@ bias 618 trades, -67.73%, R -0.359 (t -5.30). Winners average +2.08R and losers
 -1.31R, so the realised payoff is 1.54, not 2.5, and 26.4% winners cannot cover
 a 39.4% break-even. Measured negative edge, not noise.
 
+Structure timeframe comparison on that entry: none 106 trades, M15 7 setups (3
+trades), H1 8 setups (6 trades). M15 is the most restrictive because its
+45-minute window almost always contains the purge bar, and the purge is what
+creates the structure that blocks the trade. The conflict is structural, not a
+timeframe choice; fixing it needs a rule change (read structure as of the
+session open, or exclude the purge candle).
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,

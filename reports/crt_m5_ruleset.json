@@ -16,6 +16,7 @@
     "crt_m5_nostruct.json",
     "crt_m5_nostruct_analysis.json",
     "crt_m5_nostruct_b.json",
+    "crt_m5_nostruct_c.json",
     "crt_m5_purge_daily_a.json",
     "crt_m5_purge_daily_b.json",
     "crt_m5_refined.json",
@@ -27,7 +28,8 @@
     "crt_m5_rr25_b.json",
     "crt_m5_rr25_c.json",
     "crt_m5_sessions_a.json",
-    "crt_m5_sessions_b.json"
+    "crt_m5_sessions_b.json",
+    "crt_m5_structure_tf_analysis.json"
   ],
   "meta": {
     "bias4h": {
@@ -2848,6 +2850,95 @@
         "win_rate": 0.283,
         "profit_factor": 0.651,
         "expectancy_r": -0.306
+      }
+    },
+    {
+      "name": "m5_daily_reclaim_disp_m15_rr25_nl",
+      "trades": 3,
+      "return_pct": -1.795,
+      "final_balance": 4910.23,
+      "win_rate": 0.0,
+      "profit_factor": 0.0,
+      "max_drawdown_pct": -1.954,
+      "expectancy_usd": -29.92,
+      "expectancy_r": -1.203,
+      "r_stats": {
+        "n": 3,
+        "mean_r": -1.2033,
+        "se_r": 0.4111,
+        "t_stat": -2.93,
+        "significant_at_5pct": true
+      },
+      "long_trades": 1,
+      "short_trades": 2,
+      "exit_reasons": {
+        "stop": 3
+      },
+      "setups_after_filters": 3,
+      "setups_before_filters": 2952,
+      "per_year": [
+        {
+          "year": 2016,
+          "trades": 1,
+          "pnl": -50.04,
+          "wins": 0
+        },
+        {
+          "year": 2022,
+          "trades": 1,
+          "pnl": -24.09,
+          "wins": 0
+        },
+        {
+          "year": 2023,
+          "trades": 1,
+          "pnl": -15.64,
+          "wins": 0
+        }
+      ],
+      "risk": {
+        "overall_breach": null,
+        "worst_daily_loss_pct": -1.001
+      },
+      "spec": {
+        "name": "m5_daily_reclaim_disp_m15_rr25_nl",
+        "htf": "D",
+        "entry_mode": "reclaim",
+        "sessions": [
+          [
+            7,
+            10
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "session_on": "entry",
+        "structure": true,
+        "bias": "displacement_daily",
+        "max_bars": null,
+        "inverted": true,
+        "target": "mid",
+        "structure_tf": "15M",
+        "rr": 2.5,
+        "no_limit": true,
+        "rr_inside": true
+      },
+      "structure_tf": "15M",
+      "rr": 2.5,
+      "no_limit": true,
+      "rr_inside_range": true,
+      "after_session": 830,
+      "after_bias": 137,
+      "after_structure": 3,
+      "skipped_outside_range": 4,
+      "control_inverted": {
+        "trades": 3,
+        "return_pct": 0.821,
+        "win_rate": 0.6667,
+        "profit_factor": 1.821,
+        "expectancy_r": 0.554
       }
     },
     {

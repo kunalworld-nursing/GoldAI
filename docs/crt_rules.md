@@ -512,6 +512,40 @@ bias filter in front of it). Year by year the bias version is 4 of 11 positive,
 with 2018 the worst at -600 USD and 2023 the best at +191 USD.
 
 
+### Which timeframe should the structure reading sit on?
+
+Three readings of the same higher-highs/higher-lows rule on the daily-range
+reclaim entry (range = previous completed daily candle, purge and reclaim on
+M5, daily displacement bias, sessions, no candle limit, 1:2.5, inside-range
+test):
+
+| Structure | Trades | Return | Win% | Payoff | PF | Max DD | R/trade | t | Years + | Avg hold | Inverted | Setups after bias |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none | 106 | -20.19% | 26.4 | 1.54 | 0.55 | -26.19% | -0.419 | -2.7 | 4/11 | 2.5h | -16.97% | 137 |
+| M15 | 3 | -1.79% | 0.0 | n/a | 0.00 | -1.95% | -1.203 | -2.9 | 0/3 | 2.5h | +0.82% | 7 |
+| H1 | 6 | +0.09% | 33.3 | 2.08 | 1.04 | -1.85% | +0.036 | 0.1 | 2/6 | 4.3h | -3.03% | 8 |
+
+**M15 has the same problem as H1, and it is worse.** Of the 137 setups that
+survive the bias, 7 agree with M15 structure (a 95% cut) and 8 agree with H1
+(94%). M15 is slightly worse because its three-candle window is only 45
+minutes long, so the purge bar is almost always inside the window being read.
+The purge is what creates the extreme, so the structure reading is dominated by
+the very move the trade is fading. H1 covers three hours, so the purge
+sometimes falls outside it; that is the only reason it cuts slightly less.
+
+The conflict is structural, not a matter of picking the right timeframe. Any
+rule of the form "the last N completed candles agree" will see the purge when
+the entry is on the same day as the purge. Fixing it means changing his rule,
+for example reading structure as of the session open before the purge, or
+excluding the purge candle from the window. I have not run either, because both
+are new rules rather than implementations of his.
+
+With the structure filter on, the sample is 3 or 6 trades in eleven years, so
+neither reading can be judged. The only testable version of this ruleset is the
+one without the structure filter, and it loses (-20.19%, R -0.419, t -2.7 on 106
+trades).
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

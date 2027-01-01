@@ -150,6 +150,9 @@ GROUPS = {
              bias="displacement_daily", rr=2.5, no_limit=True, rr_inside=False),
         spec("m5_daily_reclaim_rr25_nl_nobias", htf="D", entry_mode="reclaim",
              rr=2.5, no_limit=True, rr_inside=True),
+        spec("m5_daily_reclaim_disp_m15_rr25_nl", htf="D", entry_mode="reclaim",
+             structure=True, structure_tf="15M", bias="displacement_daily", rr=2.5,
+             no_limit=True, rr_inside=True),
     ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
