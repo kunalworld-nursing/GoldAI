@@ -59,11 +59,11 @@ DAILY_BARS = 288  # one day in M5 bars
 
 def spec(name, parent=None, htf="4H", entry_mode="next_candle", sessions=BOTH,
          session_on="entry", structure=False, bias=None, max_bars=None, inverted=True,
-         target="mid", structure_tf="1H", rr=None):
+         target="mid", structure_tf="1H", rr=None, no_limit=False):
     return dict(name=name, parent=parent, htf=htf, entry_mode=entry_mode,
                 sessions=sessions, session_on=session_on, structure=structure,
                 bias=bias, max_bars=max_bars, inverted=inverted, target=target,
-                structure_tf=structure_tf, rr=rr)
+                structure_tf=structure_tf, rr=rr, no_limit=no_limit)
 
 
 GROUPS = {
@@ -111,6 +111,19 @@ GROUPS = {
              bias="displacement_daily", rr=2.5),
         spec("m5_h4_3rd_ny_h1_bias_rr25", sessions=(NEWYORK_UTC,), structure=True,
              structure_tf="1H", bias="prior_day", rr=2.5),
+    ],
+    # no candle limit: trades run to stop or target however long that takes
+    "nolimit": [
+        spec("m5_h4_3rd_sess_rr25_nl", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_disp_rr25_nl", bias="displacement_daily", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_m15_disp_rr25_nl", structure=True, structure_tf="15M",
+             bias="displacement_daily", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_m15_disp_nl", structure=True, structure_tf="15M",
+             bias="displacement_daily", no_limit=True),
+        spec("m5_h4_3rd_sess_h1_disp_rr25_nl", structure=True, structure_tf="1H",
+             bias="displacement_daily", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_h1_disp_nl", structure=True, structure_tf="1H",
+             bias="displacement_daily", no_limit=True),
     ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
@@ -232,8 +245,9 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
         if key not in setup_cache:
             c = crt.CRTConfig(name="base", htf=sp["htf"], entry_mode=sp["entry_mode"],
                               target=sp["target"],
-                              max_bars_in_trade=(sp["max_bars"] or (H4_BARS if sp["htf"] == "4H"
-                                                                   else DAILY_BARS)),
+                              max_bars_in_trade=(None if sp.get("no_limit") else
+                                                 (sp["max_bars"] or (H4_BARS if sp["htf"] == "4H"
+                                                                     else DAILY_BARS))),
                               bar_minutes=5, **base_costs)
             setup_cache[key] = (crt.find_setups(bars, c), c)
         base, c = setup_cache[key]
@@ -257,14 +271,16 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
         base, kept, (after_session, after_bias) = filtered(sp)
         c = crt.CRTConfig(name=sp["name"], htf=sp["htf"], entry_mode=sp["entry_mode"],
                           target=sp["target"],
-                          max_bars_in_trade=(sp["max_bars"] or (H4_BARS if sp["htf"] == "4H"
-                                                               else DAILY_BARS)),
+                          max_bars_in_trade=(None if sp.get("no_limit") else
+                                             (sp["max_bars"] or (H4_BARS if sp["htf"] == "4H"
+                                                                 else DAILY_BARS))),
                           bar_minutes=5, **base_costs)
         res = crt.run_crt_backtest(bars, c, setups=kept)
         s = summarize(res, risk_cfg, ib, sp["name"], len(base), len(kept))
         s.update({"spec": {k: v for k, v in sp.items() if k != "parent"},
                   "structure_tf": sp["structure_tf"] if sp["structure"] else None,
                   "rr": sp.get("rr"),
+                  "no_limit": bool(sp.get("no_limit")),
                   "after_session": after_session, "after_bias": after_bias,
                   "after_structure": len(kept)})
         if sp["inverted"] and kept:

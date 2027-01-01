@@ -340,6 +340,50 @@ columns are in the JSON and are steady, so the filters are not concentrated in
 one regime.
 
 
+### No candle limit: trades run to stop or target
+
+The one-candle limit is removed, so a trade stays open until its stop or its
+target is hit, however many candles that takes. A trade still open when the
+data ends is closed at the last close and labelled `open_at_end`, never
+dropped. Everything else is unchanged.
+
+| Variant | Limit | Trades | Return | Win% | Payoff | Real break-even | PF | Max DD | R/trade | t | Years + | Avg hold | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sessions only, 1:2.5 | yes | 1485 | -77.78% | 34.7 | 1.30 | 43.5% | 0.69 | -80.49% | -0.198 | -6.0 | 1/11 | 1.9h | -77.06% |
+| sessions only, 1:2.5 | no | 1455 | -71.14% | 30.2 | 1.77 | 36.1% | 0.77 | -76.02% | -0.165 | -4.3 | 1/11 | 3.7h | -75.51% |
+| + displacement, 1:2.5 | yes | 460 | -21.83% | 38.3 | 1.34 | 42.7% | 0.83 | -30.08% | -0.102 | -1.6 | 3/11 | 2.1h | -44.81% |
+| + displacement, 1:2.5 | no | 459 | -11.93% | 34.2 | 1.79 | 35.9% | 0.93 | -25.36% | -0.049 | -0.6 | 4/11 | 3.9h | -43.22% |
+| refined, 1:2.5 | yes | 96 | +0.68% | 43.8 | 1.32 | 43.1% | 1.03 | -7.01% | +0.018 | 0.1 | 5/11 | 2.7h | -9.27% |
+| refined, 1:2.5 | no | 95 | +2.92% | 33.7 | 2.14 | 31.9% | 1.08 | -8.15% | +0.068 | 0.4 | 7/11 | 6.0h | -11.85% |
+| refined, mid-range | yes | 96 | -3.06% | 63.5 | 0.43 | 70.1% | 0.74 | -4.08% | -0.064 | -1.1 | 5/11 | 0.9h | -6.86% |
+| refined, mid-range | no | 96 | -2.98% | 64.6 | 0.42 | 70.4% | 0.77 | -4.92% | -0.062 | -0.9 | 6/11 | 1.2h | -7.88% |
+| H1 + displacement, 1:2.5 | yes | 46 | +0.74% | 43.5 | 1.39 | 41.9% | 1.07 | -4.56% | +0.036 | 0.2 | 5/11 | 2.9h | -7.25% |
+| H1 + displacement, 1:2.5 | no | 46 | +4.51% | 39.1 | 2.02 | 33.2% | 1.30 | -4.79% | +0.198 | 0.9 | 7/10 | 6.4h | -8.53% |
+| H1 + displacement, mid-range | yes | 46 | -0.68% | 60.9 | 0.52 | 65.8% | 0.81 | -2.10% | -0.029 | -0.4 | 6/11 | 0.7h | -0.62% |
+| H1 + displacement, mid-range | no | 46 | -0.37% | 63.0 | 0.52 | 65.7% | 0.89 | -2.09% | -0.016 | -0.2 | 7/11 | 0.8h | -0.79% |
+
+**Removing the limit is what fixes the payoff, and only for the 2.5 target.**
+The realised payoff ratio on the 1:2.5 variants goes from 1.30-1.39 to
+1.77-2.14, which drops the break-even win rate from 42-44% to 32-36%. The win
+rate falls at the same time (34.7% to 30.2% on the session baseline), so on the
+unfiltered variants the two effects nearly cancel and the loss only improves
+from -77.78% to -71.14%. On the filtered variants the higher payoff wins: the
+refined ruleset goes from +0.68% to +2.92% and the H1 version from +0.74% to
++4.51%, with profit factors of 1.08 and 1.30.
+
+The mid-range target gains nothing, because its problem is the opposite one: a
+high win rate with a payoff of 0.42-0.52, which needs a 70% win rate to break
+even and delivers 63-65%. Removing the limit moves that payoff by 0.01.
+
+Average holding time rises from 1.9-2.9 hours to 3.7-6.4 hours, so the limit was
+cutting about half of every winning run short. No trade in any of these twelve
+runs was still open at the end of the data, so `open_at_end` never fired here;
+the code path is covered by a test.
+
+Still not an edge: the best cell is +4.51% over eleven years on 46 trades with a
+t-statistic of 0.85, and every other cell is a loss or statistically zero.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

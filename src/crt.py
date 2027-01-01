@@ -591,6 +591,34 @@ def run_crt_backtest(bars: pd.DataFrame, cfg: CRTConfig,
         eq_t.append(bars["time"].iloc[i])
         eq_v.append(balance + unreal)
 
+    # anything still open when the data ends is closed at the last close and
+    # reported as open-at-end, never silently dropped
+    if pos is not None:
+        exit_price = float(close[-1])
+        fill = exit_price if pos["direction"] == "long" else exit_price + cfg.spread_usd
+        fill += -cfg.slippage_usd if pos["direction"] == "long" else cfg.slippage_usd
+        gross = (fill - pos["entry"]) * cfg.contract_size * pos["lots"]
+        if pos["direction"] == "short":
+            gross = (pos["entry"] - fill) * cfg.contract_size * pos["lots"]
+        commission = cfg.commission_per_lot_per_side * 2 * pos["lots"]
+        pnl = gross - commission
+        balance += pnl
+        trades.append({
+            "entry_time": pos["entry_time"], "exit_time": bars["time"].iloc[-1],
+            "direction": pos["direction"], "entry_price": round(pos["entry"], 5),
+            "exit_price": round(fill, 5), "stop": round(pos["stop"], 5),
+            "target": round(pos["target"], 5), "lots": pos["lots"],
+            "gross": round(gross, 2), "commission": round(commission, 2), "swap": 0.0,
+            "costs": round(commission + cfg.spread_usd * cfg.contract_size * pos["lots"], 2),
+            "pnl": round(pnl, 2),
+            "r_multiple": round(pnl / pos["risk_amount"], 3) if pos["risk_amount"] else None,
+            "bars_held": int(len(bars) - 1 - pos["entry_index"]),
+            "exit_reason": "open_at_end",
+            "setup_time": pos["setup_time"],
+        })
+        eq_v[-1] = balance
+        pos = None
+
     trades_df = pd.DataFrame(trades)
     equity_df = pd.DataFrame({"time": eq_t, "equity": eq_v})
     stats = mt.compute_metrics(equity_df, trades_df, cfg.initial_balance, cfg.bar_minutes)

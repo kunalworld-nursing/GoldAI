@@ -58,6 +58,12 @@ because a third to a half of trades time out before the target, so the real
 break-even win rate is about 42%, not 28.6%, and they clear it by a hair. The
 New York cell that was the best before goes negative with the 2.5 target.
 
+Removing the candle limit fixes the payoff on the 1:2.5 variants (1.30-1.39 to
+1.77-2.14) and drops the break-even win rate to 32-36%. Best cell becomes +4.51%
+on 46 trades (H1 + displacement, 1:2.5, t 0.85), refined ruleset +2.92% on 95
+trades. The mid-range target gains nothing: payoff 0.42-0.52 needs a 70% win
+rate and delivers 63-65%. Still noise, still no edge.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,

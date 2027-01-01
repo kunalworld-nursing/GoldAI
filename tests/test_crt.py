@@ -308,3 +308,20 @@ def test_displacement_bias_blocks_both_directions_when_inside():
                         max_bars_in_trade=48, trend_filter="displacement_daily")
     setups = crt.find_setups(bars, cfg)
     assert all(state[s["entry_index"]] != 0 for s in setups)
+
+
+# --- trades still open when the data ends ------------------------------------
+
+def test_open_position_is_closed_at_the_end_not_dropped():
+    # day 2 purges above day 1's high and closes back inside -> short at day 3 open,
+    # then the market drifts between the stop and the target to the end of the data
+    bars = bars_from_days([(100, 110, 95, 105), (105, 112, 104, 107),
+                           (107, 108, 104, 105), (105, 106, 103, 104)])
+    cfg = crt.CRTConfig(name="nl", htf="D", entry_mode="next_candle", target="mid",
+                        max_bars_in_trade=None)
+    res = crt.run_crt_backtest(bars, cfg)
+    assert len(res.trades) == 1, "the open trade must be recorded, not dropped"
+    t = res.trades.iloc[0]
+    assert t["exit_reason"] == "open_at_end"
+    assert str(t["exit_time"]) == str(bars["time"].iloc[-1])
+    assert t["bars_held"] == len(bars) - 1 - int(crt.find_setups(bars, cfg)[0]["entry_index"])

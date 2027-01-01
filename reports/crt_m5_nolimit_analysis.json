@@ -1,0 +1,222 @@
+{
+  "m5_h4_3rd_sess_rr25": {
+    "label": "sessions only, 1:2.5",
+    "limit": "yes",
+    "trades": 1485,
+    "win_rate": 34.7,
+    "payoff_ratio": 1.3,
+    "breakeven_win_pct": 43.5,
+    "avg_hold_hours": 1.9,
+    "open_at_end": 0,
+    "expectancy_r": -0.1984,
+    "t_stat": -5.96,
+    "exit_reasons": {
+      "stop": 794,
+      "time_exit": 360,
+      "target": 280,
+      "gap_stop": 40,
+      "stop_same_bar": 7,
+      "gap_target": 4
+    }
+  },
+  "m5_h4_3rd_sess_rr25_nl": {
+    "label": "sessions only, 1:2.5",
+    "limit": "no",
+    "trades": 1455,
+    "win_rate": 30.2,
+    "payoff_ratio": 1.77,
+    "breakeven_win_pct": 36.1,
+    "avg_hold_hours": 3.7,
+    "open_at_end": 0,
+    "expectancy_r": -0.1652,
+    "t_stat": -4.25,
+    "exit_reasons": {
+      "stop": 970,
+      "target": 434,
+      "gap_stop": 39,
+      "gap_target": 6,
+      "stop_same_bar": 6
+    }
+  },
+  "m5_h4_3rd_sess_disp_rr25": {
+    "label": "sessions+displacement, 1:2.5",
+    "limit": "yes",
+    "trades": 460,
+    "win_rate": 38.3,
+    "payoff_ratio": 1.34,
+    "breakeven_win_pct": 42.7,
+    "avg_hold_hours": 2.1,
+    "open_at_end": 0,
+    "expectancy_r": -0.1023,
+    "t_stat": -1.6,
+    "exit_reasons": {
+      "stop": 220,
+      "time_exit": 137,
+      "target": 89,
+      "gap_stop": 9,
+      "stop_same_bar": 3,
+      "gap_target": 2
+    }
+  },
+  "m5_h4_3rd_sess_disp_rr25_nl": {
+    "label": "sessions+displacement, 1:2.5",
+    "limit": "no",
+    "trades": 459,
+    "win_rate": 34.2,
+    "payoff_ratio": 1.79,
+    "breakeven_win_pct": 35.9,
+    "avg_hold_hours": 3.9,
+    "open_at_end": 0,
+    "expectancy_r": -0.0486,
+    "t_stat": -0.63,
+    "exit_reasons": {
+      "stop": 287,
+      "target": 154,
+      "gap_stop": 10,
+      "stop_same_bar": 5,
+      "gap_target": 3
+    }
+  },
+  "m5_h4_3rd_sess_m15_disp_rr25": {
+    "label": "refined, 1:2.5",
+    "limit": "yes",
+    "trades": 96,
+    "win_rate": 43.8,
+    "payoff_ratio": 1.32,
+    "breakeven_win_pct": 43.1,
+    "avg_hold_hours": 2.7,
+    "open_at_end": 0,
+    "expectancy_r": 0.0179,
+    "t_stat": 0.14,
+    "exit_reasons": {
+      "time_exit": 42,
+      "stop": 39,
+      "target": 14,
+      "gap_stop": 1
+    }
+  },
+  "m5_h4_3rd_sess_m15_disp_rr25_nl": {
+    "label": "refined, 1:2.5",
+    "limit": "no",
+    "trades": 95,
+    "win_rate": 33.7,
+    "payoff_ratio": 2.14,
+    "breakeven_win_pct": 31.9,
+    "avg_hold_hours": 6.0,
+    "open_at_end": 0,
+    "expectancy_r": 0.0679,
+    "t_stat": 0.38,
+    "exit_reasons": {
+      "stop": 61,
+      "target": 31,
+      "gap_stop": 2,
+      "gap_target": 1
+    }
+  },
+  "m5_h4_3rd_sess_m15_disp": {
+    "label": "refined, mid-range",
+    "limit": "yes",
+    "trades": 96,
+    "win_rate": 63.5,
+    "payoff_ratio": 0.43,
+    "breakeven_win_pct": 70.1,
+    "avg_hold_hours": 0.9,
+    "open_at_end": 0,
+    "expectancy_r": -0.0638,
+    "t_stat": -1.06,
+    "exit_reasons": {
+      "target": 63,
+      "stop": 20,
+      "gap_target": 7,
+      "time_exit": 6
+    }
+  },
+  "m5_h4_3rd_sess_m15_disp_nl": {
+    "label": "refined, mid-range",
+    "limit": "no",
+    "trades": 96,
+    "win_rate": 64.6,
+    "payoff_ratio": 0.42,
+    "breakeven_win_pct": 70.4,
+    "avg_hold_hours": 1.2,
+    "open_at_end": 0,
+    "expectancy_r": -0.0621,
+    "t_stat": -0.94,
+    "exit_reasons": {
+      "target": 65,
+      "stop": 24,
+      "gap_target": 7
+    }
+  },
+  "m5_h4_3rd_sess_h1_disp_rr25": {
+    "label": "H1+disp, 1:2.5",
+    "limit": "yes",
+    "trades": 46,
+    "win_rate": 43.5,
+    "payoff_ratio": 1.39,
+    "breakeven_win_pct": 41.9,
+    "avg_hold_hours": 2.9,
+    "open_at_end": 0,
+    "expectancy_r": 0.0356,
+    "t_stat": 0.2,
+    "exit_reasons": {
+      "time_exit": 20,
+      "stop": 18,
+      "target": 7,
+      "gap_stop": 1
+    }
+  },
+  "m5_h4_3rd_sess_h1_disp_rr25_nl": {
+    "label": "H1+disp, 1:2.5",
+    "limit": "no",
+    "trades": 46,
+    "win_rate": 39.1,
+    "payoff_ratio": 2.02,
+    "breakeven_win_pct": 33.2,
+    "avg_hold_hours": 6.4,
+    "open_at_end": 0,
+    "expectancy_r": 0.1979,
+    "t_stat": 0.85,
+    "exit_reasons": {
+      "stop": 26,
+      "target": 18,
+      "gap_stop": 1,
+      "stop_same_bar": 1
+    }
+  },
+  "m5_h4_3rd_sess_h1_disp": {
+    "label": "H1+disp, mid-range",
+    "limit": "yes",
+    "trades": 46,
+    "win_rate": 60.9,
+    "payoff_ratio": 0.52,
+    "breakeven_win_pct": 65.8,
+    "avg_hold_hours": 0.7,
+    "open_at_end": 0,
+    "expectancy_r": -0.0293,
+    "t_stat": -0.44,
+    "exit_reasons": {
+      "target": 36,
+      "stop": 5,
+      "gap_target": 4,
+      "time_exit": 1
+    }
+  },
+  "m5_h4_3rd_sess_h1_disp_nl": {
+    "label": "H1+disp, mid-range",
+    "limit": "no",
+    "trades": 46,
+    "win_rate": 63.0,
+    "payoff_ratio": 0.52,
+    "breakeven_win_pct": 65.7,
+    "avg_hold_hours": 0.8,
+    "open_at_end": 0,
+    "expectancy_r": -0.0155,
+    "t_stat": -0.24,
+    "exit_reasons": {
+      "target": 37,
+      "stop": 5,
+      "gap_target": 4
+    }
+  }
+}
