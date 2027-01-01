@@ -240,6 +240,56 @@ That is a finding about the position size at this granularity, not a bug in the
 stop logic.
 
 
+### Refined bias and M15 structure (Sahil's second version)
+
+His definition, implemented literally:
+
+* **Displacement bias.** Compare the previous completed daily candle's close
+  with the candle before it. Close **above that candle's high** = bullish, buys
+  only. Close **below that candle's low** = bearish, sells only. Close
+  **inside** that range = no trade that day. A close exactly at the high or the
+  low is neither above nor below, so it counts as inside and blocks the day.
+* **M15 structure.** The same higher-highs/higher-lows rule, read on completed
+  M15 candles instead of H1: the last three completed M15 candles with strictly
+  rising highs and lows are bullish, strictly falling are bearish, anything
+  else blocks.
+* Sessions, M5 entries, H4 range, costs, risk, stop and target all unchanged.
+
+| Variant | Trades | Return | Win% | PF | Max DD | R/trade | t | Years + |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sessions only | 1411 | -83.03% | 49.7 | 0.46 | -83.26% | -0.249 | -10.5 | 0/11 |
+| + displacement bias | 459 | -30.21% | 54.9 | 0.63 | -32.21% | -0.155 | -3.8 | 0/11 |
+| + M15 structure | 320 | -22.81% | 58.8 | 0.50 | -23.15% | -0.161 | -4.2 | 2/11 |
+| + M15 structure + displacement | 96 | -3.06% | 63.5 | 0.74 | -4.08% | -0.064 | -1.1 | 5/11 |
+| + M15 structure + prior day | 174 | -9.52% | 63.8 | 0.61 | -10.67% | -0.114 | -2.3 | 1/11 |
+| + H1 structure + displacement | 46 | -0.68% | 60.9 | 0.81 | -2.10% | -0.029 | -0.4 | 6/11 |
+| + H1 structure + prior day | 92 | -1.40% | 59.8 | 0.84 | -3.97% | -0.030 | -0.5 | 5/11 |
+
+Controls: inversions -39.57% (displacement only), -6.86% (M15 + disp), -0.62%
+(H1 + disp); random subsets of the same variant without the last filter, cut to
+the same trade count: -43.65% (-50.61 to -36.08) for displacement alone,
+-7.48% (-11.51 to -3.31) for M15 + disp, -1.50% (-4.02 to +0.94) for H1 + disp.
+
+**Displacement bias versus the previous-day-direction reading.** Better per
+trade every time it was compared under the same structure filter: -0.029R
+against -0.030R with H1 structure, -0.064R against -0.114R with M15 structure,
+-0.155R against -0.217R with no structure. It also removes far more trades
+(459 against 873 with no structure). With H1 structure the two end up almost
+identical (-0.68% on 46 trades against -1.40% on 92), which is the same edge
+spread over half the trades. Neither reaches a positive expectancy.
+
+**M15 structure versus H1 structure.** The finer reading is weaker in every
+pairing: alone -22.81% on 320 trades against -6.09% on 183, with displacement
+-3.06% on 96 against -0.68% on 46, with the prior-day bias -9.52% on 174
+against -1.40% on 92. It lets through roughly twice as many trades and each one
+is worse on average. Nothing about the M15 version is better except that it
+trades more often.
+
+The daily-range reading is still zero for the same structural reason: all 817
+daily setups enter at 00:00 UTC, and the session filter is applied before the
+bias, so no bias can rescue them.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

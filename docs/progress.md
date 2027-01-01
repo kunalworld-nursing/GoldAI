@@ -43,6 +43,13 @@ ruleset as specified does not produce an edge. Retest entries on M5 are
 unsizable: 1.28 USD average stops push a third of the trades onto the 0.01-lot
 minimum and the account is wiped.
 
+Refined version: displacement bias (previous daily close above the candle
+before it's high / below its low, else no trade) plus M15 structure. Displacement
+beats the previous-day-direction reading per trade in every pairing, and the
+M15 structure reading is weaker than H1 in every pairing. Full refined ruleset:
+96 trades, -3.06%, R -0.064. Best cell remains New York only with H1 structure
+and prior day at +0.68% on 56 trades, which is noise.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,

@@ -68,8 +68,9 @@ class CRTConfig:
     sessions_utc: Optional[Tuple[Tuple[int, int], ...]] = None   # e.g. ((7, 10), (12, 15))
     session_on: str = "entry"        # "entry" = the entry bar must sit in the window,
                                      # "purge" = the manipulation bar must sit in it
-    h1_structure: bool = False       # only trade when H1 structure agrees
-    h1_lookback: int = 3             # completed H1 candles compared for the structure
+    h1_structure: bool = False       # only trade when the structure timeframe agrees
+    h1_lookback: int = 3             # completed candles compared for the structure
+    structure_tf: str = "1H"         # "1H" or "15M": the timeframe the structure is read on
     initial_balance: float = 5000.0
     risk_per_trade: float = 0.005   # the notes' own simple plan uses 0.5%
     spread_usd: float = 0.30
@@ -87,7 +88,7 @@ class CRTConfig:
 
 def build_htf(bars: pd.DataFrame, htf: str = "D") -> pd.DataFrame:
     """Aggregate M15 bars into daily or 4-hour candles (UTC boundaries)."""
-    rule = {"D": "1D", "4H": "4h", "1H": "1h"}.get(htf.upper())
+    rule = {"D": "1D", "4H": "4h", "1H": "1h", "15M": "15min", "15MIN": "15min"}.get(htf.upper())
     if rule is None:
         raise ValueError(f"unsupported htf: {htf}")
     df = bars.copy()
@@ -137,6 +138,11 @@ def trend_state(bars: pd.DataFrame, kind: Optional[str], ema_len: int = 200) -> 
     ``prior_week``    direction of the last completed weekly candle
                       (close vs open), weeks starting Monday UTC.
     ``prior_day``     direction of the last completed daily candle (close vs open).
+    ``displacement_daily``  the previous completed daily candle's close against the
+                      candle before it: above that candle's high = +1, below its
+                      low = -1, inside its range = 0 (no trade). A close exactly
+                      at the high or the low is not above/below, so it counts as
+                      inside and blocks the day.
     """
     n = len(bars)
     if kind is None:
@@ -159,6 +165,13 @@ def trend_state(bars: pd.DataFrame, kind: Optional[str], ema_len: int = 200) -> 
     if kind == "prior_day":
         state = np.where(daily["close"] > daily["open"], 1.0,
                          np.where(daily["close"] < daily["open"], -1.0, 0.0))
+        prev = pd.Series(state, index=daily.index).shift(1)
+        return times.dt.floor("D").map(prev).fillna(0.0).to_numpy(float)
+
+    if kind == "displacement_daily":
+        state = np.where(
+            daily["close"] > daily["high"].shift(1), 1.0,
+            np.where(daily["close"] < daily["low"].shift(1), -1.0, 0.0))
         prev = pd.Series(state, index=daily.index).shift(1)
         return times.dt.floor("D").map(prev).fillna(0.0).to_numpy(float)
 
@@ -194,17 +207,18 @@ def in_session(setup: Dict, windows: Optional[Tuple[Tuple[int, int], ...]],
     return any(start <= hour < end for start, end in windows)
 
 
-def h1_structure_state(bars: pd.DataFrame, lookback: int = 3) -> np.ndarray:
-    """Per-M15/M5-bar H1 structure: +1 higher highs and higher lows, -1 lower, 0 neither.
+def structure_state(bars: pd.DataFrame, tf: str = "1H", lookback: int = 3) -> np.ndarray:
+    """Per-bar structure on ``tf``: +1 higher highs and higher lows, -1 lower, 0 neither.
 
-    Plain reading of "structure": compare the last ``lookback`` *completed* H1
-    candles. Strictly rising highs and strictly rising lows is bullish;
-    strictly falling highs and strictly falling lows is bearish; anything else
-    (including equal highs or lows) is neutral and blocks the trade. The H1
-    candle the bar belongs to is never used, so there is no look-ahead.
+    Plain reading of "structure": compare the last ``lookback`` *completed*
+    candles of ``tf``. Strictly rising highs and strictly rising lows is
+    bullish; strictly falling highs and strictly falling lows is bearish;
+    anything else (including equal highs or lows) is neutral and blocks the
+    trade. The candle the bar belongs to is never used, so there is no
+    look-ahead.
     """
     n = len(bars)
-    h1 = build_htf(bars, "1H")
+    h1 = build_htf(bars, tf)
     highs = h1["high"].to_numpy(float)
     lows = h1["low"].to_numpy(float)
     state = np.zeros(len(h1))
@@ -223,6 +237,11 @@ def h1_structure_state(bars: pd.DataFrame, lookback: int = 3) -> np.ndarray:
     ok = prev >= 0
     out[ok] = state[prev[ok]]
     return out
+
+
+def h1_structure_state(bars: pd.DataFrame, lookback: int = 3) -> np.ndarray:
+    """Backwards-compatible wrapper: structure read on completed H1 candles."""
+    return structure_state(bars, "1H", lookback)
 
 
 def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
@@ -385,8 +404,8 @@ def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
 
     # filters that need the whole record
     trend = trend_state(bars, cfg.trend_filter, cfg.trend_ema_len)
-    structure = (h1_structure_state(bars, cfg.h1_lookback) if cfg.h1_structure
-                 else np.zeros(len(bars)))
+    structure = (structure_state(bars, cfg.structure_tf, cfg.h1_lookback)
+                 if cfg.h1_structure else np.zeros(len(bars)))
     filtered = []
     for s in setups:
         if cfg.trend_filter and not agrees(s, trend):

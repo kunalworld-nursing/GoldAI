@@ -59,10 +59,11 @@ DAILY_BARS = 288  # one day in M5 bars
 
 def spec(name, parent=None, htf="4H", entry_mode="next_candle", sessions=BOTH,
          session_on="entry", structure=False, bias=None, max_bars=None, inverted=True,
-         target="mid"):
+         target="mid", structure_tf="1H"):
     return dict(name=name, parent=parent, htf=htf, entry_mode=entry_mode,
                 sessions=sessions, session_on=session_on, structure=structure,
-                bias=bias, max_bars=max_bars, inverted=inverted, target=target)
+                bias=bias, max_bars=max_bars, inverted=inverted, target=target,
+                structure_tf=structure_tf)
 
 
 GROUPS = {
@@ -89,6 +90,16 @@ GROUPS = {
         spec("m5_h4_retest_sess", entry_mode="retest"),
         spec("m5_h4_retest_sess_h1_bias", entry_mode="retest", structure=True,
              bias="prior_day"),
+    ],
+    # Sahil's refined ruleset: displacement bias, M15 structure, sessions, M5 entries
+    "refined": [
+        spec("m5_h4_3rd_sess_disp", bias="displacement_daily"),
+        spec("m5_h4_3rd_sess_m15", structure=True, structure_tf="15M"),
+        spec("m5_h4_3rd_sess_m15_disp", structure=True, structure_tf="15M",
+             bias="displacement_daily"),
+        spec("m5_h4_3rd_sess_m15_prior", structure=True, structure_tf="15M", bias="prior_day"),
+        spec("m5_h4_3rd_sess_h1_disp", structure=True, structure_tf="1H",
+             bias="displacement_daily"),
     ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
@@ -223,9 +234,10 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
             kept = [s for s in kept if crt.agrees(s, trend_cache[sp["bias"]])]
         after_bias = len(kept)
         if sp["structure"]:
-            if H1_LOOKBACK not in struct_cache:
-                struct_cache[H1_LOOKBACK] = crt.h1_structure_state(bars, H1_LOOKBACK)
-            kept = [s for s in kept if crt.agrees(s, struct_cache[H1_LOOKBACK])]
+            key_tf = (sp["structure_tf"], H1_LOOKBACK)
+            if key_tf not in struct_cache:
+                struct_cache[key_tf] = crt.structure_state(bars, sp["structure_tf"], H1_LOOKBACK)
+            kept = [s for s in kept if crt.agrees(s, struct_cache[key_tf])]
         return base, kept, (after_session, after_bias)
 
     for sp in specs:
@@ -238,6 +250,7 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
         res = crt.run_crt_backtest(bars, c, setups=kept)
         s = summarize(res, risk_cfg, ib, sp["name"], len(base), len(kept))
         s.update({"spec": {k: v for k, v in sp.items() if k != "parent"},
+                  "structure_tf": sp["structure_tf"] if sp["structure"] else None,
                   "after_session": after_session, "after_bias": after_bias,
                   "after_structure": len(kept)})
         if sp["inverted"] and kept:
@@ -291,6 +304,64 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
         fh.write("\n")
     print("wrote", path, flush=True)
     return payload
+
+
+PARENTS = {
+    "m5_h4_3rd_sess_h1": "m5_h4_3rd_sess",
+    "m5_h4_3rd_sess_bias": "m5_h4_3rd_sess",
+    "m5_h4_3rd_sess_m15": "m5_h4_3rd_sess",
+    "m5_h4_3rd_sess_disp": "m5_h4_3rd_sess",
+    "m5_h4_3rd_sess_h1_bias": "m5_h4_3rd_sess_bias",
+    "m5_h4_3rd_sess_h1_disp": "m5_h4_3rd_sess_h1",
+    "m5_h4_3rd_sess_m15_disp": "m5_h4_3rd_sess_m15",
+    "m5_h4_3rd_sess_m15_prior": "m5_h4_3rd_sess_m15",
+}
+
+
+def controls() -> int:
+    """Fill the random-subset control for every variant from its parent's saved trades."""
+    path = "reports/crt_m5_ruleset.json"
+    with open(path, encoding="utf-8") as fh:
+        d = json.load(fh)
+    risk_pct = d["costs"]["risk_per_trade"]
+    for v in d["variants"]:
+        parent = PARENTS.get(v["name"])
+        if not parent:
+            continue
+        ppath = f"reports/crt_{parent}_trades.csv"
+        if not os.path.exists(ppath):
+            print("missing parent trades:", ppath)
+            continue
+        pt = pd.read_csv(ppath)
+        v["control_random_subset"] = subset_return_control(pt, v["trades"], risk_pct)
+        v["parent_variant"] = parent
+        pv = next((x for x in d["variants"] if x["name"] == parent), None)
+        if pv:
+            v["parent_return_pct"] = pv["return_pct"]
+            v["parent_trades"] = pv["trades"]
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(d, fh, indent=2)
+        fh.write("\n")
+
+    print(f"{'variant':30s} {'trades':>6s} {'ret%':>9s} {'win%':>6s} {'PF':>5s} "
+          f"{'maxDD%':>8s} {'R':>7s} {'t':>6s} {'yrs+':>5s} {'inv%':>9s} "
+          f"{'randsub mean':>12s} {'p05..p95':>18s}")
+    for v in d["variants"]:
+        rs = v.get("r_stats") or {}
+        ci = v.get("control_inverted") or {}
+        rc = v.get("control_random_subset") or {}
+        py = v.get("per_year") or []
+        pos = sum(1 for y in py if y["pnl"] > 0)
+        rng = (f"{rc.get('return_pct_p05')}..{rc.get('return_pct_p95')}"
+               if rc.get("return_pct_mean") is not None else "-")
+        print(f"{v['name']:30s} {v['trades']:6d} {v['return_pct']:9.2f} "
+              f"{(v['win_rate'] or 0)*100:6.1f} {v['profit_factor'] or 0:5.2f} "
+              f"{v['max_drawdown_pct']:8.2f} {v['expectancy_r'] or 0:7.3f} "
+              f"{str(rs.get('t_stat')):>6s} {f'{pos}/{len(py)}':>5s} "
+              f"{str(ci.get('return_pct', '-')):>9s} "
+              f"{str(rc.get('return_pct_mean', '-')):>12s} {rng:>18s}")
+    print("wrote", path)
+    return 0
 
 
 def merge() -> int:
@@ -367,9 +438,12 @@ def main() -> int:
     ap.add_argument("--config", default="configs/base.json")
     ap.add_argument("--group", default=None, choices=sorted(GROUPS))
     ap.add_argument("--merge", action="store_true")
+    ap.add_argument("--controls", action="store_true")
     ap.add_argument("--only", default=None, help="comma-separated variant names in the group")
     ap.add_argument("--out-suffix", default="")
     args = ap.parse_args()
+    if args.controls:
+        return controls()
     if args.merge:
         return merge()
     if not args.group:
