@@ -765,3 +765,34 @@ neither is a flaw in his rule:
 
 The average holding time is 84 to 96 hours, so this is a swing rule rather than
 an intraday one, which is worth knowing before it goes anywhere near execution.
+
+### Independent-setup measurement (overlapping trades, not an account curve)
+
+The account run above only trades 379 of the 1,181 setups, because the engine
+holds one position at a time. Scoring every setup on its own removes that
+selection and answers whether the setup itself has an edge. This is a
+measurement: trades overlap in time, so the summed P&L is not a balance anyone
+could have held. Read the per-trade R and its t-statistic.
+
+| Sample | Trades | Win% | Payoff | R/trade | Std error | t | Years + (R) | Avg hold |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all daily reclaim setups | 1181 | 28.7 | 2.42 | -0.0214 | 0.0607 | -0.35 | 5/11 | 129.2h |
+| H1 engine structure agrees | 426 | 29.8 | 2.46 | +0.0387 | 0.1165 | 0.33 | 7/11 | 172.2h |
+| daily bias agrees | 408 | 30.9 | 2.58 | +0.1319 | 0.1222 | 1.08 | 6/11 | 194.9h |
+| both filters agree | 228 | 29.8 | 2.64 | +0.1166 | 0.1853 | 0.63 | 6/11 | 207.2h |
+
+**The edge does not survive the larger sample.** Scored on its own, the setup
+earns -0.021R per trade with a t-statistic of -0.35, which is zero. The +14.92%
+account curve came from the 379 setups the one-position rule happened to allow,
+and that selection was luck rather than information: the same setup taken on all
+1,181 occasions is flat.
+
+The filtered versions are positive but still inside noise: +0.039R (t 0.33) with
+H1 structure, +0.132R (t 1.08) with the daily bias. At those effect sizes
+reaching t = 2 would need roughly four times the trades, and the rule does not
+produce them in eleven years. The inverted row in the JSON is a sign flip of the
+same trades, so it carries no independent information; it is there only to show
+that the mean R sits at zero.
+
+Average holding time in this sample is 129 to 207 hours, five to nine days,
+which is the other reason the overlap rule bites: these are slow swing trades.

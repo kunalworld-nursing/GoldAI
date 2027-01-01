@@ -92,7 +92,9 @@ stop on M5 is smaller than the round-trip cost.
 `scripts/run_breakout_backtest.py --stage run_daily` reads the CRT setup on
 completed daily candles and enters on M5 the next day: 379 trades, +14.92% over
 eleven years, profit factor 1.12, inverted -28.47%. Not statistically
-significant (t 1.13), but the first positive ruleset in the project.
+significant (t 1.13), and the independent-setup measurement on all 1,181 setups
+shows it is flat (R -0.021, t -0.35): the account result came from the overlap
+rule's selection, not from an edge.
 
 ## Data
 

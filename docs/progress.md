@@ -376,3 +376,11 @@ R +0.110, 8/11 years. Bias hurts; both together flat. First ruleset in the
 project with a positive return, but t 1.13 is not significant. Sample blockers:
 614 setups skipped because a position was open, 188 for the 0.01-lot minimum.
 Average hold 84-96 hours, so it is a swing rule.
+
+## Independent-setup measurement on the daily reclaim rule
+
+Scored all 1,181 setups on their own with no overlap limit: mean R -0.0214,
+t -0.35, win 28.7%, payoff 2.42. The +14.92% account curve does NOT survive:
+it came from the 379 setups the one-position rule allowed, and that selection
+was luck. Filtered versions: H1 +0.039R (t 0.33), daily bias +0.132R (t 1.08),
+both +0.117R (t 0.63), all inside noise. Average hold 129-207 hours.
