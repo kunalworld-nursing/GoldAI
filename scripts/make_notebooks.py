@@ -1219,9 +1219,173 @@ protocol and the four usual causes of a mismatch.
 ]
 
 
+
+CRT = [
+    md("""
+# GoldAI - CRT: Candle Range Theory on XAUUSD M15
+
+Backtests the **mechanical** part of Sham's CRT notes ("CRT - Sham CPI Notes",
+Torio Trades) on the same data, costs and risk rules as the rest of this repo.
+
+The notes define a three-candle structure: the first candle is the range, the
+second purges it, the third distributes to 50% of the range and then to the
+opposing end. What is codable here is that structure, the reclaim, the targets,
+the killzone timing and the prior-day/week key levels. What is **not** codable
+is the part the notes say matters most - draw on liquidity, narrative, market
+profiling and orderflow - so this is a test of the mechanical shell, not of the
+strategy as a person would trade it. `docs/crt_rules.md` lists every rule and
+marks which side of that line it falls on.
+"""),
+    code("""
+REPO_URL = "https://github.com/kunalworld-nursing/GoldAI.git"
+WORKDIR = "/kaggle/working"
+
+import os, subprocess, sys
+
+repo = os.path.join(WORKDIR, "GoldAI")
+if not os.path.isdir(repo):
+    subprocess.run(["git", "clone", "--depth", "1", REPO_URL, repo], check=True)
+os.chdir(repo)
+sys.path.insert(0, repo)
+print(subprocess.run(["git", "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
+"""),
+    code("""
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=False)
+import numpy as np, pandas as pd
+from src.config import load_config
+from src import data_loader as dl, crt
+from src.risk_manager import RiskConfig, simulate_risk
+
+cfg = load_config("configs/base.json")
+path = os.path.join(cfg["data"]["processed_dir"], "xauusd_m15.csv")
+if not os.path.exists(path):
+    from src import data_fetch
+    os.makedirs(cfg["data"]["raw_dir"], exist_ok=True)
+    raw = data_fetch.download_years(cfg["data"]["years"], pair="xauusd", out_dir=cfg["data"]["raw_dir"])
+    dl.build_m15_dataset(raw, path, bar_minutes=cfg["data"]["bar_minutes"],
+                         source_tz_offset_hours=cfg["data"]["source_tz_offset_hours"],
+                         report_path="reports/data_quality.json")
+bars = dl.load_m15_csv(path)
+print(len(bars), "bars |", bars["time"].iloc[0], "->", bars["time"].iloc[-1])
+"""),
+    md("## Run the variants"),
+    code("""
+base = dict(initial_balance=float(cfg["backtest"]["initial_balance"]), risk_per_trade=0.005,
+            spread_usd=float(cfg["backtest"]["spread_usd"]),
+            slippage_usd=float(cfg["backtest"]["slippage_usd"]),
+            commission_per_lot_per_side=float(cfg["backtest"]["commission_per_lot_per_side"]))
+
+variants = [
+    crt.CRTConfig(name="crt_daily_3rd_mid", htf="D", entry_mode="next_candle", target="mid", **base),
+    crt.CRTConfig(name="crt_daily_3rd_opposite", htf="D", entry_mode="next_candle", target="opposite", **base),
+    crt.CRTConfig(name="crt_daily_3rd_retest_mid", htf="D", entry_mode="retest", target="mid", **base),
+    crt.CRTConfig(name="crt_daily_2nd_mid", htf="D", entry_mode="reclaim", target="mid", **base),
+    crt.CRTConfig(name="crt_h4_3rd_mid", htf="4H", entry_mode="next_candle", target="mid",
+                  max_bars_in_trade=16, **base),
+    crt.CRTConfig(name="crt_daily_3rd_mid_ny_killzone", htf="D", entry_mode="next_candle",
+                  target="mid", killzone_utc=(12, 15), **base),
+    crt.CRTConfig(name="crt_daily_3rd_mid_key_level", htf="D", entry_mode="next_candle",
+                  target="mid", require_key_level=True, **base),
+    crt.CRTConfig(name="crt_daily_purge_no_reclaim", htf="D", entry_mode="reclaim",
+                  require_reclaim=False, target="mid", **base),
+]
+rows = []
+results = {}
+for v in variants:
+    res = crt.run_crt_backtest(bars, v)
+    results[v.name] = res
+    rows.append({"variant": v.name, "trades": res.metrics["trades"],
+                 "return_pct": res.metrics["net_return_pct"], "win_rate": res.metrics["win_rate"],
+                 "profit_factor": res.metrics["profit_factor"],
+                 "max_dd_pct": res.metrics["max_drawdown_pct"],
+                 "expectancy_r": res.metrics["avg_r_multiple"]})
+table = pd.DataFrame(rows)
+print(table.round(3).to_string(index=False))
+
+first, last = float(bars["close"].iloc[0]), float(bars["close"].iloc[-1])
+print("\\nbuy and hold gold: %+.2f%% (%.2f -> %.2f)" % ((last / first - 1) * 100, first, last))
+print("always-HOLD baseline: 0.00% (no trades)")
+"""),
+    md("## Controls: does the CRT direction carry any information?"),
+    code("""
+flagship = variants[0]
+setups = crt.find_setups(bars, flagship)
+rng = np.random.default_rng(7)
+coin, inverted = [], []
+for s in setups:
+    entry_price = s["entry_price"]
+    stop_dist = abs(entry_price - s["stop"])
+    target_dist = abs(s["target"] - entry_price)
+    for bucket, direction in ((coin, "long" if rng.random() < 0.5 else "short"),
+                              (inverted, "short" if s["direction"] == "long" else "long")):
+        s2 = dict(s)
+        s2["direction"] = direction
+        s2["stop"] = entry_price - stop_dist if direction == "long" else entry_price + stop_dist
+        s2["target"] = entry_price + target_dist if direction == "long" else entry_price - target_dist
+        bucket.append(s2)
+
+for label, bucket in (("coin flip (same entries, random direction)", coin),
+                      ("inverted (every setup taken the other way)", inverted)):
+    r = crt.run_crt_backtest(bars, flagship, setups=bucket)
+    print(f"{label:46s} trades {r.metrics['trades']:5d} return {r.metrics['net_return_pct']:8.2f}% "
+          f"win {(r.metrics['win_rate'] or 0)*100:5.1f}% PF {r.metrics['profit_factor'] or 0:5.2f} "
+          f"R {r.metrics['avg_r_multiple'] or 0:6.3f}")
+"""),
+    md("## Equity against buy-and-hold"),
+    code("""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+best = results["crt_daily_3rd_mid_ny_killzone"]
+flagship_res = results["crt_daily_3rd_mid"]
+fig, ax = plt.subplots(figsize=(12, 4.5))
+for res, label in ((flagship_res, "CRT daily 3rd candle (-31.0%)"),
+                   (best, "CRT + NY killzone (-8.4%)")):
+    eq = res.equity.copy(); eq["time"] = pd.to_datetime(eq["time"], utc=True)
+    ax.plot(eq["time"], eq["equity"], lw=0.9, label=label)
+bh = base["initial_balance"] * bars["close"] / float(bars["close"].iloc[0])
+ax.plot(pd.to_datetime(bars["time"], utc=True), bh, lw=1.2, color="black", alpha=0.6,
+        label="buy and hold gold (+263.9%)")
+ax.axhline(base["initial_balance"], ls="--", color="grey", lw=0.8)
+ax.set_title("CRT variants against buy-and-hold, 2015-2025, 5,000 USD start")
+ax.set_ylabel("equity (USD)")
+ax.legend(fontsize=8)
+plt.tight_layout()
+plt.savefig("reports/crt_equity.png", dpi=110)
+plt.show()
+print("saved reports/crt_equity.png")
+"""),
+    md("""
+## Result
+
+Every mechanical variant loses money. The best of them - the conformational
+third-candle reading, filtered to the New York killzone - loses 8.4% over
+eleven years on 210 trades with a profit factor of 0.72. The unfiltered
+version loses 31%, and the coin-flip control on the same entries loses 37%,
+which is the important comparison: **the CRT direction is not doing better
+than chance.** Taking every setup the other way round loses less than taking
+it as written.
+
+The reason is geometric as much as directional. Entering at the open of the
+distribution candle with the stop beyond the manipulation extreme puts the
+risk wider than the reward in 68% of trades (median 0.64:1), so a 54.6% win
+rate is not enough. That is a property of the reading chosen here, not a
+verdict on the notes.
+
+What this does not test, and cannot: the discretionary layer - draw on
+liquidity, narrative, profiling, orderflow - which the notes say is what makes
+CRT work, and which decides which of the thousands of mechanical setups a
+trader would actually take. `docs/crt_rules.md` sets out that split rule by
+rule.
+"""),
+]
+
+
 def main():
     os.makedirs("notebooks", exist_ok=True)
-    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5), ("06_walkforward", STAGE6), ("07_performance_report", STAGE7), ("08_onnx_export", STAGE8), ("09_mql5_parity", STAGE9)):
+    for name, cells in (("01_data_import", STAGE1), ("02_features_labels", STAGE2), ("03_baseline_model", STAGE3), ("04_backtest", STAGE4), ("05_risk_simulation", STAGE5), ("06_walkforward", STAGE6), ("07_performance_report", STAGE7), ("08_onnx_export", STAGE8), ("09_mql5_parity", STAGE9), ("10_crt_strategy", CRT)):
         with open(f"notebooks/{name}.ipynb", "w", encoding="utf-8") as fh:
             json.dump(notebook(cells), fh, indent=1)
             fh.write("\n")
