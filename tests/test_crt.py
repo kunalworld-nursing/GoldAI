@@ -277,3 +277,34 @@ def test_structure_and_session_filters_bite_in_find_setups():
     assert len(kept2) < len(kept), "the structure filter must remove setups too"
     st = crt.h1_structure_state(bars, 3)
     assert all(crt.agrees(s, st) for s in kept2)
+
+
+# --- displacement daily bias -------------------------------------------------
+
+@pytest.mark.parametrize("day2_close,expected", [
+    (111.0, 1.0),    # above the previous candle's high (110) -> bullish
+    (110.0, 0.0),    # exactly at the high is not above it -> no trade
+    (105.0, 0.0),    # inside the range -> no trade
+    (95.0, 0.0),     # exactly at the low is not below it -> no trade
+    (94.0, -1.0),    # below the low -> bearish
+])
+def test_displacement_bias_uses_the_candle_before_the_last(day2_close, expected):
+    # day 1 range 95-110, day 2 closes somewhere relative to it
+    bars = bars_from_days([(100, 110, 95, 105), (105, 115, 94, day2_close),
+                           (100, 101, 99, 100.5)], warmup=0)
+    state = crt.trend_state(bars, "displacement_daily")
+    assert state[0:4].mean() == 0, "no completed day before day 1"
+    assert state[4:8].mean() == 0, "day 2's state needs day 1, which is fine, but must not " \
+                                   "use day 2's own close"
+    assert state[8:12].mean() == expected, f"day 3 should read {expected}"
+
+
+def test_displacement_bias_blocks_both_directions_when_inside():
+    bars = bars_from_days([(100, 110, 95, 105), (105, 109, 96, 105.5),
+                           (105, 108, 97, 100), (100, 102, 98, 99)], warmup=0)
+    state = crt.trend_state(bars, "displacement_daily")
+    assert (state[8:12] == 0).all(), "an inside close must block the day"
+    cfg = crt.CRTConfig(name="d", htf="4H", entry_mode="next_candle", target="mid",
+                        max_bars_in_trade=48, trend_filter="displacement_daily")
+    setups = crt.find_setups(bars, cfg)
+    assert all(state[s["entry_index"]] != 0 for s in setups)
