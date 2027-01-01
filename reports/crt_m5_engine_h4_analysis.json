@@ -1,0 +1,56 @@
+{
+  "m5_h4_3rd_sess_h1_disp_rr25_nl": {
+    "trades": 46,
+    "win": 39.1,
+    "payoff": 2.02,
+    "r": 0.198,
+    "t": 0.85,
+    "years_positive": "7/10",
+    "hold_h": 6.4
+  },
+  "m5_h4_3rd_sess_disp_msh1_rr25_nl": {
+    "trades": 246,
+    "win": 33.7,
+    "payoff": 1.82,
+    "r": -0.051,
+    "t": -0.48,
+    "years_positive": "6/11",
+    "hold_h": 3.8
+  },
+  "m5_h4_3rd_sess_disp_msm15_rr25_nl": {
+    "trades": 33,
+    "win": 24.2,
+    "payoff": 1.76,
+    "r": -0.382,
+    "t": -1.54,
+    "years_positive": "4/10",
+    "hold_h": 3.2
+  },
+  "m5_h4_3rd_sess_disp_msbias_rr25_nl": {
+    "trades": 295,
+    "win": 35.6,
+    "payoff": 1.85,
+    "r": 0.023,
+    "t": 0.24,
+    "years_positive": "8/11",
+    "hold_h": 4.2
+  },
+  "m5_h4_3rd_sess_msbias_only_rr25_nl": {
+    "trades": 734,
+    "win": 31.9,
+    "payoff": 1.86,
+    "r": -0.091,
+    "t": -1.55,
+    "years_positive": "3/11",
+    "hold_h": 4.3
+  },
+  "m5_h4_3rd_sess_disp_msh1_gate_rr25_nl": {
+    "trades": 99,
+    "win": 33.3,
+    "payoff": 1.68,
+    "r": -0.126,
+    "t": -0.76,
+    "years_positive": "3/11",
+    "hold_h": 3.5
+  }
+}

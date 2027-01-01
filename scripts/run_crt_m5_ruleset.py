@@ -60,12 +60,14 @@ DAILY_BARS = 288  # one day in M5 bars
 def spec(name, parent=None, htf="4H", entry_mode="next_candle", sessions=BOTH,
          session_on="entry", structure=False, bias=None, max_bars=None, inverted=True,
          target="mid", structure_tf="1H", rr=None, no_limit=False, rr_inside=False,
-         structure_source="candle"):
+         structure_source="candle", engine_bias=False, engine_gate=False,
+         drop_daily_bias=False):
     return dict(name=name, parent=parent, htf=htf, entry_mode=entry_mode,
                 sessions=sessions, session_on=session_on, structure=structure,
                 bias=bias, max_bars=max_bars, inverted=inverted, target=target,
                 structure_tf=structure_tf, rr=rr, no_limit=no_limit, rr_inside=rr_inside,
-                structure_source=structure_source)
+                structure_source=structure_source, engine_bias=engine_bias,
+                engine_gate=engine_gate, drop_daily_bias=drop_daily_bias)
 
 
 GROUPS = {
@@ -164,6 +166,20 @@ GROUPS = {
         spec("m5_daily_reclaim_disp_ms_m15_rr25_nl", htf="D", entry_mode="reclaim",
              structure=True, structure_tf="15M", structure_source="engine",
              bias="displacement_daily", rr=2.5, no_limit=True, rr_inside=True),
+    ],
+    # the structure engine on the H4-range ruleset that produced +4.51%
+    "engine_h4": [
+        spec("m5_h4_3rd_sess_disp_msh1_rr25_nl", structure=True, structure_tf="1H",
+             structure_source="engine", bias="displacement_daily", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_disp_msm15_rr25_nl", structure=True, structure_tf="15M",
+             structure_source="engine", bias="displacement_daily", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_disp_msbias_rr25_nl", engine_bias=True,
+             bias="displacement_daily", rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_msbias_only_rr25_nl", engine_bias=True, drop_daily_bias=True,
+             rr=2.5, no_limit=True),
+        spec("m5_h4_3rd_sess_disp_msh1_gate_rr25_nl", structure=True, structure_tf="1H",
+             structure_source="engine", bias="displacement_daily", rr=2.5, no_limit=True,
+             engine_gate=True),
     ],
     # the other reading of "in session": the purge happens in the window
     "purge_daily": [
@@ -293,7 +309,20 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
         base, c = setup_cache[key]
         kept = [s for s in base if crt.in_session(s, sp["sessions"], sp["session_on"])]
         after_session = len(kept)
-        if sp["bias"]:
+        if sp.get("drop_daily_bias") and not sp.get("engine_bias"):
+            raise SystemExit("drop_daily_bias only makes sense with engine_bias")
+        if sp.get("engine_bias"):
+            if "engine_bias" not in trend_cache:
+                from src import market_structure as ms2
+                trend_cache["engine_bias"] = ms2.bias_series(bars, ms2.MSConfig())
+            kept = [s for s in kept if crt.agrees(s, trend_cache["engine_bias"])]
+        if sp.get("engine_gate"):
+            if "engine_gate" not in trend_cache:
+                from src import market_structure as ms2
+                g = ms2.gate_series(bars, ms2.MSConfig())
+                trend_cache["engine_gate"] = g["tradable"].astype(float)
+            kept = [s for s in kept if crt.agrees(s, trend_cache["engine_gate"])]
+        if sp["bias"] and not sp.get("drop_daily_bias"):
             if sp["bias"] not in trend_cache:
                 trend_cache[sp["bias"]] = crt.trend_state(bars, sp["bias"])
             kept = [s for s in kept if crt.agrees(s, trend_cache[sp["bias"]])]
@@ -331,6 +360,9 @@ def run_group(group: str, bars, cfg, base_costs, risk_cfg, only=None, suffix="")
                   "rr": sp.get("rr"),
                   "no_limit": bool(sp.get("no_limit")),
                   "rr_inside_range": bool(sp.get("rr_inside")),
+                  "engine_bias": bool(sp.get("engine_bias")),
+                  "engine_gate": bool(sp.get("engine_gate")),
+                  "daily_bias_dropped": bool(sp.get("drop_daily_bias")),
                   "after_session": after_session, "after_bias": after_bias,
                   "after_structure": len(kept),
                   "skipped_outside_range": int(skipped_rr)})

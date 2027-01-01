@@ -339,3 +339,18 @@ the three-candle rule but still not an edge; as model v2 features it changes
 nothing measurable (test balanced accuracy 0.3600 to 0.3636, folds identical,
 still no trades at the 0.60 threshold, feature-label correlations within
 +/-0.014). The v1 ONNX model was not touched. MQL5 side not written or compiled.
+
+## Structure engine on the H4-range ruleset
+
+Ran the engine as the filter on the cell that produced +4.51%. Engine H1: 246
+trades, -6.80%, R -0.051, t -0.48, inverted -28.05%. Engine final bias with the
+daily bias kept: 295 trades, +2.40%, R +0.023, t 0.24, 8 of 11 years positive,
+inverted -26.26%. Engine final bias alone (daily bias dropped): 734 trades,
+-30.05%. Engine gate variant: 99 trades, -6.34%.
+
+Reading: the engine does not beat the three-candle reading on return, but its
+larger samples say the true edge is about zero, so the +4.51% cell was a
+46-trade artefact. The engine's direction carries more signal than the
+three-candle one (inverting costs 28% against 8.5%). The engine's own gate adds
+nothing, and the daily displacement bias cannot be replaced by the engine's
+multi-timeframe bias.

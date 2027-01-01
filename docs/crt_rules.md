@@ -632,3 +632,44 @@ threshold still selects no trades, exactly as in v1.
 The MQL5 side of the engine has not been written or compiled. MetaEditor is not
 available in this environment, so the Python implementation is the reference and
 the MQL5 parity check stays `not_run` until an MT5 dump exists.
+
+### Structure engine as the filter on the H4-range ruleset
+
+The cell that produced +4.51% (H4 range, daily displacement bias, three-candle
+H1 structure, 1:2.5, no candle limit) against the engine's readings on the same
+entries:
+
+| Filter | Trades | Return | Win% | Payoff | PF | Max DD | R/trade | t | Years + | Avg hold | Inverted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| three-candle H1 (reference) | 46 | +4.51% | 39.1 | 2.02 | 1.30 | -4.79% | +0.198 | 0.85 | 7/10 | 6.4h | -8.53% |
+| engine H1 | 246 | -6.80% | 33.7 | 1.82 | 0.93 | -16.98% | -0.051 | -0.48 | 6/11 | 3.8h | -28.05% |
+| engine M15 | 33 | -6.19% | 24.2 | 1.76 | 0.56 | -6.90% | -0.382 | -1.54 | 4/10 | 3.2h | -1.44% |
+| engine final bias (plus the daily bias) | 295 | +2.40% | 35.6 | 1.85 | 1.02 | -16.24% | +0.023 | 0.24 | 8/11 | 4.2h | -26.26% |
+| engine final bias only (daily bias dropped) | 734 | -30.05% | 31.9 | 1.86 | 0.87 | -39.77% | -0.091 | -1.55 | 3/11 | 4.3h | -55.04% |
+| engine H1 plus the engine's own gate | 99 | -6.34% | 33.3 | 1.68 | 0.84 | -12.09% | -0.126 | -0.76 | 3/11 | 3.5h | -14.06% |
+
+**Does the engine beat the three-candle reading?** On the level, no: +4.51%
+against -6.80%. On what the numbers can support, the engine's version is the
+more trustworthy of the two. Its 246 trades say the underlying edge is about
+zero to slightly negative, while the three-candle +4.51% rests on 46 trades with
+a t-statistic of 0.85, which is noise. The engine is more informative about
+direction, not less: inverting it costs 28.05% against 8.53% for the
+three-candle reading, so the direction it picks carries more signal even though
+the level is negative.
+
+**Does any cell have enough trades to mean anything?** Three do. Engine H1 (246),
+engine final bias (295) and engine final bias only (734). All three say the same
+thing: expectancy per trade is between -0.09R and +0.02R, the t-statistics are
+between -1.6 and +0.2, and the only positive cell earns 2.40% over eleven years
+with a profit factor of 1.02. The other cells (33, 46, 99 trades) cannot support
+a conclusion either way.
+
+The engine's own gate made things slightly worse: -6.34% on 99 trades against
+-6.80% on 246, so excluding HIGH_VOLATILITY periods and neutral structure cut
+the trade count by 60% without improving the per-trade result (-0.126R against
+-0.051R). The gate is not adding value here.
+
+Dropping the daily bias and letting the engine's final bias alone decide costs a
+great deal (-30.05% on 734 trades against +2.40% on 295), which says the daily
+displacement rule is doing real work and the multi-timeframe bias cannot replace
+it.

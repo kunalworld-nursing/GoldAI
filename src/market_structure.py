@@ -524,6 +524,47 @@ def direction_series(bars: pd.DataFrame, timeframe: str = "15M",
     return out
 
 
+def bias_series(bars: pd.DataFrame, cfg: Optional[MSConfig] = None,
+                timeframes: Sequence[str] = TIMEFRAMES) -> np.ndarray:
+    """Per-bar final bias (+1/0/-1) using the same precedence rule as the snapshot.
+
+    Each timeframe's structure is mapped onto the entry bars by the last
+    completed candle of that timeframe, then the highest timeframe that is not
+    neutral decides. Causal: a bar never sees its own higher-timeframe candle.
+    """
+    cfg = cfg or MSConfig()
+    per_tf = {tf: direction_series(bars, tf, cfg) for tf in timeframes}
+    out = np.zeros(len(bars), dtype=int)
+    for tf in reversed(list(timeframes)):        # lowest first, highest overwrites
+        d = per_tf[tf]
+        out = np.where(d != 0, d, out)
+    return out
+
+
+def gate_series(bars: pd.DataFrame, cfg: Optional[MSConfig] = None) -> dict:
+    """Per-bar engine gate: is the market in a condition that permits a trade?
+
+    ``tradable`` is False when the structure is neutral or the condition is
+    HIGH_VOLATILITY. Volatility is judged against an expanding 90th percentile
+    of ATR, so the flag never uses future bars.
+    """
+    cfg = cfg or MSConfig()
+    bias = bias_series(bars, cfg)
+    h4 = resample(bars, "4H")
+    atr4 = ind.atr(h4["high"], h4["low"], h4["close"], cfg.atr_len)
+    expanding_q = atr4.expanding(min_periods=50).quantile(cfg.volatility_quantile)
+    high_vol_candle = (atr4 >= expanding_q).to_numpy()
+    tf_times = pd.to_datetime(h4["time"], utc=True).to_numpy()
+    times = pd.to_datetime(bars["time"], utc=True).to_numpy()
+    bar_h4 = np.searchsorted(tf_times, times, side="right") - 1
+    prev = np.clip(bar_h4 - 1, 0, None)
+    high_vol = np.zeros(len(bars), dtype=bool)
+    ok = bar_h4 - 1 >= 0
+    high_vol[ok] = high_vol_candle[prev[ok]]
+    tradable = (bias != 0) & (~high_vol)
+    return {"bias": bias, "high_volatility": high_vol, "tradable": tradable}
+
+
 # ---------------------------------------------------------------------------
 # ML feature schema (v2)
 # ---------------------------------------------------------------------------

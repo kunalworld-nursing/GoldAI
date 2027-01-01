@@ -77,7 +77,9 @@ close-confirmed BOS, CHoCH with confirmation, H4/H1/M15/M5 classification, a
 weighted bias, market conditions and a trade permission. It is tested for
 causality (no repainting, no look-ahead) and can be used as a filter or a
 feature source. As a CRT filter and as a model v2 feature set it adds no
-measurable edge; see `docs/crt_rules.md`.
+measurable edge; see `docs/crt_rules.md`. On the H4-range ruleset its larger
+samples (246 and 295 trades) say the edge is about zero, which is a more
+reliable answer than the 46-trade cell that looked positive.
 
 ## Data
 
