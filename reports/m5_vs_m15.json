@@ -1,0 +1,12 @@
+{
+  "m5_bars": 770268,
+  "m15_bars": 256953,
+  "m15_built_from_m5": 256953,
+  "common": 256953,
+  "only_in_m15": 0,
+  "only_in_m5_agg": 0,
+  "open_match_pct": 100.0,
+  "high_match_pct": 100.0,
+  "low_match_pct": 100.0,
+  "close_match_pct": 100.0
+}

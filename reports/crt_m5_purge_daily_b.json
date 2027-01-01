@@ -1,0 +1,77 @@
+{
+  "group": "purge_daily",
+  "bars": 770268,
+  "period": {
+    "first": "2015-01-01 23:00:00+00:00",
+    "last": "2025-12-31 21:55:00+00:00"
+  },
+  "costs": {
+    "initial_balance": 5000.0,
+    "risk_per_trade": 0.005,
+    "spread_usd": 0.3,
+    "slippage_usd": 0.05,
+    "commission_per_lot_per_side": 3.5
+  },
+  "sessions_utc": {
+    "london": [
+      7,
+      10
+    ],
+    "new_york": [
+      12,
+      15
+    ],
+    "source": "notes EST table: London Open 02:00-05:00 EST, New York Open 07:00-10:00 EST, converted at the fixed UTC-5 of the feed"
+  },
+  "h1_structure_rule": "last 3 completed H1 candles: strictly rising highs and lows = bullish, strictly falling = bearish, anything else blocks",
+  "variants": [
+    {
+      "name": "m5_daily_3rd_sess_entry",
+      "trades": 0,
+      "return_pct": 0.0,
+      "final_balance": 5000.0,
+      "win_rate": null,
+      "profit_factor": null,
+      "max_drawdown_pct": 0.0,
+      "expectancy_usd": null,
+      "expectancy_r": null,
+      "r_stats": {
+        "n": 0
+      },
+      "long_trades": 0,
+      "short_trades": 0,
+      "exit_reasons": null,
+      "setups_after_filters": 0,
+      "setups_before_filters": 817,
+      "per_year": [],
+      "risk": {
+        "overall_breach": null,
+        "worst_daily_loss_pct": 0.0
+      },
+      "spec": {
+        "name": "m5_daily_3rd_sess_entry",
+        "htf": "D",
+        "entry_mode": "next_candle",
+        "sessions": [
+          [
+            7,
+            10
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "session_on": "entry",
+        "structure": false,
+        "bias": null,
+        "max_bars": 288,
+        "inverted": false,
+        "target": "mid"
+      },
+      "after_session": 0,
+      "after_bias": 0,
+      "after_structure": 0
+    }
+  ]
+}

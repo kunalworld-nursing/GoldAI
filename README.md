@@ -63,6 +63,10 @@ and costs. Every variant loses; the notebook is `notebooks/10_crt_strategy.ipynb
 `scripts/run_crt_trend_filter.py` adds a higher-timeframe trend filter (daily
 200-EMA, prior week, prior day) on top of the two flagship variants: the loss
 shrinks to -1.90% in the best case, which is still below doing nothing.
+`scripts/run_crt_m5_ruleset.py` runs the M5 ruleset (London and New York
+sessions, daily bias, H1 structure) on a 770,268-bar M5 set built from the same
+M1 files: the best combination is +0.68% over eleven years on 56 trades, which
+is noise, and the retest entry blows the account up on position sizing.
 
 ## Data
 

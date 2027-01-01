@@ -23,7 +23,9 @@ def main() -> int:
     ap.add_argument("--config", default="configs/base.json")
     ap.add_argument("--raw-dir", default=None)
     ap.add_argument("--out", default=None)
-    ap.add_argument("--report", default="reports/data_quality.json")
+    ap.add_argument("--report", default=None)
+    ap.add_argument("--bar-minutes", type=int, default=None,
+                    help="resample step in minutes; defaults to data.bar_minutes in the config")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -37,15 +39,18 @@ def main() -> int:
         return 1
     print(f"reading {len(raw_paths)} raw file(s) from {raw_dir}")
 
+    bar_minutes = int(args.bar_minutes or dcfg["bar_minutes"])
+    if args.report is None:
+        args.report = "reports/data_quality.json" if bar_minutes == 15 else f"reports/data_quality_m{bar_minutes}.json"
     bars, rep = dl.build_m15_dataset(
         raw_paths,
         out,
-        bar_minutes=dcfg["bar_minutes"],
+        bar_minutes=bar_minutes,
         source_tz_offset_hours=dcfg["source_tz_offset_hours"],
         report_path=args.report,
     )
     print("\n".join(rep.summary_lines()))
-    print(f"\nwrote {len(bars):,} M15 bars -> {out}")
+    print(f"\nwrote {len(bars):,} M{bar_minutes} bars -> {out}")
     print(f"quality report -> {args.report}")
     return 0
 

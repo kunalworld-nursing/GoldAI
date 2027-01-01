@@ -30,6 +30,19 @@ always-HOLD. The filter mostly just trades less: per-trade expectancy stays
 negative, and only `prior_day` beats a random subset of the same size. Its
 mean R of -0.037 (t = -0.93) is indistinguishable from zero.
 
+### M5 ruleset: sessions, daily bias, H1 structure
+
+`scripts/run_crt_m5_ruleset.py`, on a new M5 set (770,268 bars, verified to
+rebuild the M15 spine exactly). London 07:00-10:00 UTC and New York 12:00-15:00
+UTC from the notes' EST table. The H1 structure filter is the one piece that
+clearly earns its place: -83.03% on 1411 session-only trades becomes -6.09% on
+183, better than any random subset of the same size. Adding the prior-day bias
+takes it to -1.40% on 92 trades, about 8 a year. Nothing in the table is
+statistically distinguishable from zero and the best cell is +0.68%, so the
+ruleset as specified does not produce an edge. Retest entries on M5 are
+unsizable: 1.28 USD average stops push a third of the trades onto the 0.01-lot
+minimum and the account is wiped.
+
 ## Stage 10 - documentation and final validation (complete)
 
 * `docs/limitations.md` - OHLC resolution, bid-only prices, constant spread,

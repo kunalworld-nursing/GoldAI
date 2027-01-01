@@ -168,6 +168,78 @@ filtered -12.48%, inverted -8.09%, coin flip -17.79%), which is the same
 message as before: the entry direction carries no usable edge.
 
 
+## M5 ruleset: London and New York sessions, daily bias, H1 structure
+
+Sahil's ruleset, added as its own layer: take trades in the London and New York
+sessions only, enter on the 5-minute timeframe, take bias from the daily
+timeframe, and require hourly structure to agree. Everything else is unchanged
+(same costs, 0.5% risk, stop beyond the purge, mid-range target, one candle to
+distribute).
+
+**Sessions.** The notes' EST table gives London Open 02:00-05:00 EST and New
+York Open 07:00-10:00 EST. The feed is fixed UTC-5 and carries no DST, so those
+are **07:00-10:00 UTC** and **12:00-15:00 UTC**. Two readings are tested and
+kept separate: the entry bar inside the window, and the purge bar inside it.
+
+**H1 structure.** Compare the last three completed H1 candles. Strictly rising
+highs and strictly rising lows is bullish; strictly falling highs and strictly
+falling lows is bearish; anything else (including an equal high or low) is
+neutral and blocks the trade. The in-progress H1 candle is never used.
+
+**Which range.** A daily range cannot satisfy "entry inside a session": the
+third candle of a daily CRT opens at 00:00 UTC, so the daily version produces
+zero trades once the entry has to be in London or New York (measured: 0 of 817
+setups survive). The ruleset therefore runs on the 4H range, and the daily row
+is kept in the results as that documented check.
+
+Data: `data/processed/xauusd_m5.csv`, 770,268 M5 bars built from the same M1
+files with the same cleaning. Resampling the M5 set back to M15 reproduces the
+256,953-bar M15 spine exactly: same timestamps, and open/high/low/close match
+on 100.00% of bars (`reports/m5_vs_m15.json`).
+
+Results (`reports/crt_m5_ruleset.json`), 2015-2025, 5,000 USD, 0.5% risk:
+
+| Variant | Setups | Trades | Return | Win% | PF | Max DD | R/trade | t |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| H4 3rd, no session filter | 4964 | 2172 | -95.54% | 44.3 | 0.46 | -95.64% | -0.284 | -13.2 |
+| + sessions (entry) | 1739 | 1411 | -83.03% | 49.7 | 0.46 | -83.26% | -0.249 | -10.5 |
+| + sessions + H1 structure | 186 | 183 | -6.09% | 57.9 | 0.69 | -7.57% | -0.068 | -1.7 |
+| + sessions + prior-day bias | 917 | 873 | -61.54% | 52.7 | 0.50 | -63.56% | -0.217 | -7.3 |
+| **+ sessions + H1 + prior-day bias** | 94 | 92 | **-1.40%** | 59.8 | 0.84 | -3.97% | -0.030 | -0.5 |
+| London only, H1 + prior day | 37 | 36 | -2.08% | 58.3 | 0.53 | -3.34% | -0.116 | -1.3 |
+| New York only, H1 + prior day | 57 | 56 | +0.68% | 60.7 | 1.15 | -2.26% | +0.025 | 0.4 |
+| H1 + prior week | 89 | 88 | -1.09% | 61.4 | 0.88 | -2.21% | -0.024 | -0.4 |
+| H1 + 200-EMA bias | 90 | 89 | +0.88% | 69.7 | 1.11 | -2.15% | +0.020 | 0.4 |
+| purge inside the window | 86 | 85 | -2.71% | 56.5 | 0.69 | -4.19% | -0.064 | -1.1 |
+| retest entry, sessions | 7155 | 977 | -100.13% | 35.5 | 0.40 | -100.12% | -1.372 | -3.8 |
+| retest entry, H1 + prior day | 267 | 248 | -38.76% | 45.2 | 0.56 | -44.10% | -0.385 | -3.1 |
+| daily range, entry in session | 0 | 0 | 0.00% | - | - | - | - | - |
+
+**Does the H1 structure filter add anything beyond trading less?** On its own
+parent, yes:
+
+* structure on versus off with the same session filter: -6.09% on 183 trades
+  against -83.03% on 1411. A random subset of the parent's own trades, cut to
+  183 trades, returns -20.66% on average (5th-95th -27.59% to -13.37%), so the
+  structure filter's result beats the whole random range. Its own inversion
+  returns -9.73%, also worse.
+* with the prior-day bias added: -1.40% against a random-subset mean of -9.68%
+  (-15.47% to -3.59%), inversion -4.16%.
+
+So the filter is selecting better trades, not merely fewer. But it selects very
+few: 94 setups out of 4964 survive all three layers, about 8 trades a year, and
+5 of the 11 years are positive. The best per-trade expectancy in the table is
++0.025R with a t-statistic of 0.4, which is indistinguishable from zero, and
++0.68% over eleven years is below always-HOLD.
+
+**Retest entries on M5 are not tradable as specified.** With the retest entry
+the average stop distance is 1.28 USD, and a third of those trades fall under
+the 0.01-lot minimum: the broker's smallest position then risks far more than
+0.5% of the account, 56% of trades lose more than 1R, and the account is wiped.
+That is a finding about the position size at this granularity, not a bug in the
+stop logic.
+
+
 ## What the backtest does not represent
 
 * The discretionary filter: which CRTs a trader would actually take, based on

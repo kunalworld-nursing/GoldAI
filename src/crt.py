@@ -65,6 +65,11 @@ class CRTConfig:
     key_level_atr: float = 0.25
     trend_filter: Optional[str] = None   # None | "ema200_daily" | "prior_week" | "prior_day"
     trend_ema_len: int = 200
+    sessions_utc: Optional[Tuple[Tuple[int, int], ...]] = None   # e.g. ((7, 10), (12, 15))
+    session_on: str = "entry"        # "entry" = the entry bar must sit in the window,
+                                     # "purge" = the manipulation bar must sit in it
+    h1_structure: bool = False       # only trade when H1 structure agrees
+    h1_lookback: int = 3             # completed H1 candles compared for the structure
     initial_balance: float = 5000.0
     risk_per_trade: float = 0.005   # the notes' own simple plan uses 0.5%
     spread_usd: float = 0.30
@@ -82,7 +87,9 @@ class CRTConfig:
 
 def build_htf(bars: pd.DataFrame, htf: str = "D") -> pd.DataFrame:
     """Aggregate M15 bars into daily or 4-hour candles (UTC boundaries)."""
-    rule = "1D" if htf.upper() == "D" else "4h"
+    rule = {"D": "1D", "4H": "4h", "1H": "1h"}.get(htf.upper())
+    if rule is None:
+        raise ValueError(f"unsupported htf: {htf}")
     df = bars.copy()
     df["time"] = pd.to_datetime(df["time"], utc=True)
     out = (
@@ -168,6 +175,54 @@ def trend_state(bars: pd.DataFrame, kind: Optional[str], ema_len: int = 200) -> 
         return wk.map(prev).fillna(0.0).to_numpy(float)
 
     raise ValueError(f"unknown trend_filter: {kind}")
+
+
+def agrees(setup: Dict, state: np.ndarray) -> bool:
+    """True when the setup's direction matches a per-bar state (+1 up, -1 down)."""
+    s = float(state[int(setup["entry_index"])])
+    if setup["direction"] == "long":
+        return s > 0
+    return s < 0
+
+
+def in_session(setup: Dict, windows: Optional[Tuple[Tuple[int, int], ...]],
+               on: str = "entry") -> bool:
+    """True when the entry (or the purge) happens inside one of the UTC windows."""
+    if not windows:
+        return True
+    hour = int(setup["purge_hour"] if on == "purge" else setup["entry_hour"])
+    return any(start <= hour < end for start, end in windows)
+
+
+def h1_structure_state(bars: pd.DataFrame, lookback: int = 3) -> np.ndarray:
+    """Per-M15/M5-bar H1 structure: +1 higher highs and higher lows, -1 lower, 0 neither.
+
+    Plain reading of "structure": compare the last ``lookback`` *completed* H1
+    candles. Strictly rising highs and strictly rising lows is bullish;
+    strictly falling highs and strictly falling lows is bearish; anything else
+    (including equal highs or lows) is neutral and blocks the trade. The H1
+    candle the bar belongs to is never used, so there is no look-ahead.
+    """
+    n = len(bars)
+    h1 = build_htf(bars, "1H")
+    highs = h1["high"].to_numpy(float)
+    lows = h1["low"].to_numpy(float)
+    state = np.zeros(len(h1))
+    for i in range(lookback - 1, len(h1)):
+        hi = highs[i - lookback + 1:i + 1]
+        lo = lows[i - lookback + 1:i + 1]
+        if np.all(np.diff(hi) > 0) and np.all(np.diff(lo) > 0):
+            state[i] = 1.0
+        elif np.all(np.diff(hi) < 0) and np.all(np.diff(lo) < 0):
+            state[i] = -1.0
+    times = pd.to_datetime(bars["time"], utc=True)
+    h1_times = pd.to_datetime(h1["time"], utc=True).to_numpy()
+    bar_h1 = np.searchsorted(h1_times, times.to_numpy(), side="right") - 1
+    prev = bar_h1 - 1                      # the last completed H1 candle
+    out = np.zeros(n)
+    ok = prev >= 0
+    out[ok] = state[prev[ok]]
+    return out
 
 
 def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
@@ -330,14 +385,16 @@ def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
 
     # filters that need the whole record
     trend = trend_state(bars, cfg.trend_filter, cfg.trend_ema_len)
+    structure = (h1_structure_state(bars, cfg.h1_lookback) if cfg.h1_structure
+                 else np.zeros(len(bars)))
     filtered = []
     for s in setups:
-        if cfg.trend_filter:
-            t = float(trend[int(s["entry_index"])])
-            if s["direction"] == "long" and t <= 0:
-                continue
-            if s["direction"] == "short" and t >= 0:
-                continue
+        if cfg.trend_filter and not agrees(s, trend):
+            continue
+        if cfg.h1_structure and not agrees(s, structure):
+            continue
+        if not in_session(s, cfg.sessions_utc, cfg.session_on):
+            continue
         if cfg.killzone_utc is not None:
             start, end = cfg.killzone_utc
             purge_hour = int(s.get("purge_hour", s["entry_hour"]))

@@ -1,0 +1,260 @@
+{
+  "group": "retest",
+  "bars": 770268,
+  "period": {
+    "first": "2015-01-01 23:00:00+00:00",
+    "last": "2025-12-31 21:55:00+00:00"
+  },
+  "costs": {
+    "initial_balance": 5000.0,
+    "risk_per_trade": 0.005,
+    "spread_usd": 0.3,
+    "slippage_usd": 0.05,
+    "commission_per_lot_per_side": 3.5
+  },
+  "sessions_utc": {
+    "london": [
+      7,
+      10
+    ],
+    "new_york": [
+      12,
+      15
+    ],
+    "source": "notes EST table: London Open 02:00-05:00 EST, New York Open 07:00-10:00 EST, converted at the fixed UTC-5 of the feed"
+  },
+  "h1_structure_rule": "last 3 completed H1 candles: strictly rising highs and lows = bullish, strictly falling = bearish, anything else blocks",
+  "variants": [
+    {
+      "name": "m5_h4_retest_sess",
+      "trades": 977,
+      "return_pct": -100.134,
+      "final_balance": -6.7,
+      "win_rate": 0.3552,
+      "profit_factor": 0.398,
+      "max_drawdown_pct": -100.121,
+      "expectancy_usd": -5.12,
+      "expectancy_r": -1.372,
+      "r_stats": {
+        "n": 977,
+        "mean_r": -1.3723,
+        "se_r": 0.3629,
+        "t_stat": -3.78,
+        "significant_at_5pct": true
+      },
+      "long_trades": 499,
+      "short_trades": 478,
+      "exit_reasons": {
+        "stop": 496,
+        "target": 323,
+        "gap_stop": 109,
+        "gap_target": 33,
+        "time_exit": 12,
+        "stop_same_bar": 4
+      },
+      "setups_after_filters": 7155,
+      "setups_before_filters": 18913,
+      "per_year": [
+        {
+          "year": 2015,
+          "trades": 565,
+          "pnl": -4582.58,
+          "wins": 224
+        },
+        {
+          "year": 2016,
+          "trades": 297,
+          "pnl": -286.19,
+          "wins": 98
+        },
+        {
+          "year": 2017,
+          "trades": 108,
+          "pnl": -104.07,
+          "wins": 24
+        },
+        {
+          "year": 2018,
+          "trades": 7,
+          "pnl": -33.56,
+          "wins": 1
+        }
+      ],
+      "risk": {
+        "overall_breach": {
+          "time": "2015-03-05 10:10:00+00:00",
+          "equity": 4798.23,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -4.554
+      },
+      "spec": {
+        "name": "m5_h4_retest_sess",
+        "htf": "4H",
+        "entry_mode": "retest",
+        "sessions": [
+          [
+            7,
+            10
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "session_on": "entry",
+        "structure": false,
+        "bias": null,
+        "max_bars": null,
+        "inverted": true,
+        "target": "mid"
+      },
+      "after_session": 7155,
+      "after_bias": 7155,
+      "after_structure": 7155,
+      "control_inverted": {
+        "trades": 1083,
+        "return_pct": -100.412,
+        "win_rate": 0.3518,
+        "profit_factor": 0.455,
+        "expectancy_r": -1.035
+      }
+    },
+    {
+      "name": "m5_h4_retest_sess_h1_bias",
+      "trades": 248,
+      "return_pct": -38.758,
+      "final_balance": 3062.11,
+      "win_rate": 0.4516,
+      "profit_factor": 0.557,
+      "max_drawdown_pct": -44.099,
+      "expectancy_usd": -7.81,
+      "expectancy_r": -0.385,
+      "r_stats": {
+        "n": 248,
+        "mean_r": -0.3854,
+        "se_r": 0.1246,
+        "t_stat": -3.09,
+        "significant_at_5pct": true
+      },
+      "long_trades": 138,
+      "short_trades": 110,
+      "exit_reasons": {
+        "target": 105,
+        "stop": 103,
+        "gap_stop": 30,
+        "gap_target": 7,
+        "time_exit": 3
+      },
+      "setups_after_filters": 267,
+      "setups_before_filters": 18913,
+      "per_year": [
+        {
+          "year": 2015,
+          "trades": 29,
+          "pnl": -367.44,
+          "wins": 12
+        },
+        {
+          "year": 2016,
+          "trades": 22,
+          "pnl": -246.65,
+          "wins": 10
+        },
+        {
+          "year": 2017,
+          "trades": 19,
+          "pnl": -406.37,
+          "wins": 9
+        },
+        {
+          "year": 2018,
+          "trades": 21,
+          "pnl": -229.82,
+          "wins": 9
+        },
+        {
+          "year": 2019,
+          "trades": 24,
+          "pnl": -131.04,
+          "wins": 11
+        },
+        {
+          "year": 2020,
+          "trades": 14,
+          "pnl": -68.91,
+          "wins": 8
+        },
+        {
+          "year": 2021,
+          "trades": 24,
+          "pnl": -231.16,
+          "wins": 8
+        },
+        {
+          "year": 2022,
+          "trades": 24,
+          "pnl": -79.47,
+          "wins": 12
+        },
+        {
+          "year": 2023,
+          "trades": 33,
+          "pnl": -252.14,
+          "wins": 14
+        },
+        {
+          "year": 2024,
+          "trades": 22,
+          "pnl": -75.12,
+          "wins": 12
+        },
+        {
+          "year": 2025,
+          "trades": 16,
+          "pnl": 150.29,
+          "wins": 7
+        }
+      ],
+      "risk": {
+        "overall_breach": {
+          "time": "2015-10-08 08:15:00+00:00",
+          "equity": 4790.52,
+          "kind": "internal_overall_stop"
+        },
+        "worst_daily_loss_pct": -2.233
+      },
+      "spec": {
+        "name": "m5_h4_retest_sess_h1_bias",
+        "htf": "4H",
+        "entry_mode": "retest",
+        "sessions": [
+          [
+            7,
+            10
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "session_on": "entry",
+        "structure": true,
+        "bias": "prior_day",
+        "max_bars": null,
+        "inverted": true,
+        "target": "mid"
+      },
+      "after_session": 7155,
+      "after_bias": 3607,
+      "after_structure": 267,
+      "control_inverted": {
+        "trades": 243,
+        "return_pct": -48.528,
+        "win_rate": 0.428,
+        "profit_factor": 0.471,
+        "expectancy_r": -0.524
+      }
+    }
+  ]
+}

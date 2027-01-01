@@ -186,3 +186,94 @@ def test_trend_filter_only_keeps_agreeing_setups():
             assert (s["direction"] == "long" and t > 0) or (s["direction"] == "short" and t < 0)
     # the filter has to bite somewhere, otherwise this test proves nothing
     assert len(kept) < len(base)
+
+
+# --- session windows and H1 structure ---------------------------------------
+
+def test_in_session_reads_entry_or_purge_hour():
+    s = {"entry_hour": 13, "purge_hour": 8}
+    assert crt.in_session(s, ((7, 10), (12, 15)), "entry")
+    assert crt.in_session(s, ((7, 10),), "purge")
+    assert not crt.in_session(s, ((7, 10),), "entry")
+    assert crt.in_session(s, None, "entry"), "no windows means no filter"
+
+
+def bars_from_hours(hours, bar_minutes=15):
+    """hours = [(open, high, low, close), ...] -> that many hourly candles of bars."""
+    rows = []
+    start = pd.Timestamp("2024-01-01", tz="UTC")
+    per = 60 // bar_minutes
+    for h, (o, hi, lo, c) in enumerate(hours):
+        t0 = start + pd.Timedelta(hours=h)
+        rows.append((t0, o, o + 0.05, o - 0.05, o))
+        rows.append((t0 + pd.Timedelta(minutes=bar_minutes), o, hi, o, (hi + o) / 2))
+        rows.append((t0 + pd.Timedelta(minutes=2 * bar_minutes), (hi + o) / 2, (hi + o) / 2,
+                     lo, lo))
+        for k in range(3, per):
+            rows.append((t0 + pd.Timedelta(minutes=k * bar_minutes), lo, lo + 0.05, lo,
+                         c if k == per - 1 else lo))
+    df = pd.DataFrame(rows, columns=["time", "open", "high", "low", "close"])
+    df["tick_volume"] = 4
+    return df
+
+
+def random_bars_full_day(days=40, seed=9, bar_minutes=15):
+    """Random 24-hour days of bars, so every session window has data."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    start = pd.Timestamp("2024-01-01", tz="UTC")
+    price = 100.0
+    per = 60 // bar_minutes
+    for d in range(days):
+        for h in range(24):
+            for k in range(per):
+                t = start + pd.Timedelta(days=d, hours=h, minutes=k * bar_minutes)
+                o = price
+                c = o + rng.normal(0, 0.15)
+                hi = max(o, c) + abs(rng.normal(0, 0.08))
+                lo = min(o, c) - abs(rng.normal(0, 0.08))
+                rows.append((t, o, hi, lo, c))
+                price = c
+    df = pd.DataFrame(rows, columns=["time", "open", "high", "low", "close"])
+    df["tick_volume"] = 4
+    return df
+
+
+def test_h1_structure_is_higher_highs_and_lows():
+    rising = [(100, 101, 99.5, 100.5), (100.5, 102, 100, 101.5), (101.5, 103, 101, 102.5)]
+    falling = [(103, 103.5, 102, 102.5), (102.5, 102.5, 101, 101.5),
+               (101.5, 101, 100, 100.5), (100.5, 100.5, 99, 99.5)]
+    bars = bars_from_hours(rising + falling)
+    state = crt.h1_structure_state(bars, lookback=3)
+    assert len(state) == len(bars) == 28
+    assert state[12:16].mean() > 0, "three rising H1 candles must read bullish"
+    assert state[24:28].mean() < 0, "three falling H1 candles must read bearish"
+    assert (state[0:8] == 0).all(), "fewer than three completed candles is unknown"
+
+
+def test_h1_structure_uses_completed_candles_only():
+    rising = [(100, 101, 99.5, 100.5), (100.5, 102, 100, 101.5), (101.5, 103, 101, 102.5)]
+    a = bars_from_hours(rising + [(102.5, 104, 102, 103.5)])
+    b = bars_from_hours(rising + [(102.5, 104, 102, 101.0)])   # same bars, weaker close
+    sa, sb = crt.h1_structure_state(a, 3), crt.h1_structure_state(b, 3)
+    assert (sa[:16] == sb[:16]).all(), "a later close must not change earlier structure"
+
+
+def test_structure_and_session_filters_bite_in_find_setups():
+    bars = random_bars_full_day(days=40, seed=9)
+    plain = crt.CRTConfig(name="p", htf="4H", entry_mode="next_candle", target="mid",
+                          max_bars_in_trade=48)
+    base = crt.find_setups(bars, plain)
+    assert base
+    sess = crt.CRTConfig(name="s", htf="4H", entry_mode="next_candle", target="mid",
+                         max_bars_in_trade=48, sessions_utc=((7, 10), (12, 15)))
+    kept = crt.find_setups(bars, sess)
+    assert 0 < len(kept) < len(base)
+    assert all(7 <= s["entry_hour"] < 10 or 12 <= s["entry_hour"] < 15 for s in kept)
+    both = crt.CRTConfig(name="b", htf="4H", entry_mode="next_candle", target="mid",
+                         max_bars_in_trade=48, sessions_utc=((7, 10), (12, 15)),
+                         h1_structure=True, h1_lookback=3)
+    kept2 = crt.find_setups(bars, both)
+    assert len(kept2) < len(kept), "the structure filter must remove setups too"
+    st = crt.h1_structure_state(bars, 3)
+    assert all(crt.agrees(s, st) for s in kept2)

@@ -1,0 +1,1082 @@
+{
+  "source_files": [
+    "DAT_ASCII_XAUUSD_M1_2015.csv",
+    "DAT_ASCII_XAUUSD_M1_2016.csv",
+    "DAT_ASCII_XAUUSD_M1_2017.csv",
+    "DAT_ASCII_XAUUSD_M1_2018.csv",
+    "DAT_ASCII_XAUUSD_M1_2019.csv",
+    "DAT_ASCII_XAUUSD_M1_2020.csv",
+    "DAT_ASCII_XAUUSD_M1_2021.csv",
+    "DAT_ASCII_XAUUSD_M1_2022.csv",
+    "DAT_ASCII_XAUUSD_M1_2023.csv",
+    "DAT_ASCII_XAUUSD_M1_2024.csv",
+    "DAT_ASCII_XAUUSD_M1_2025.csv"
+  ],
+  "source_format": "histdata_ascii_m1",
+  "rows_read": 3844807,
+  "rows_kept": 3844387,
+  "duplicates_removed": 420,
+  "duplicate_conflicts": 0,
+  "invalid_ohlc_removed": 0,
+  "nonpositive_price_removed": 0,
+  "nan_removed": 0,
+  "input_was_sorted": false,
+  "first_bar_utc": "2015-01-01T23:01:00Z",
+  "last_bar_utc": "2025-12-31T21:57:00Z",
+  "bar_minutes": 5,
+  "bars": 770268,
+  "span_days": 4017.0,
+  "missing_bars": 386616,
+  "gap_count": 3441,
+  "weekend_or_holiday_gaps": 581,
+  "session_break_gaps": 2815,
+  "intraday_missing_gaps": 45,
+  "largest_gaps": [
+    {
+      "from": "2020-12-24T18:40:00Z",
+      "to": "2020-12-27T23:00:00Z",
+      "minutes": 4580.0,
+      "missing_bars": 915,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2015-12-24T18:45:00Z",
+      "to": "2015-12-27T23:00:00Z",
+      "minutes": 4575.0,
+      "missing_bars": 914,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2023-04-06T21:55:00Z",
+      "to": "2023-04-10T00:00:00Z",
+      "minutes": 4445.0,
+      "missing_bars": 888,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2024-03-28T20:55:00Z",
+      "to": "2024-03-31T23:00:00Z",
+      "minutes": 4445.0,
+      "missing_bars": 888,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2016-12-30T21:45:00Z",
+      "to": "2017-01-02T23:00:00Z",
+      "minutes": 4395.0,
+      "missing_bars": 878,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2015-12-31T21:55:00Z",
+      "to": "2016-01-03T23:00:00Z",
+      "minutes": 4385.0,
+      "missing_bars": 876,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2016-03-24T21:55:00Z",
+      "to": "2016-03-27T23:00:00Z",
+      "minutes": 4385.0,
+      "missing_bars": 876,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2016-12-23T21:55:00Z",
+      "to": "2016-12-26T23:00:00Z",
+      "minutes": 4385.0,
+      "missing_bars": 876,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2017-04-13T21:55:00Z",
+      "to": "2017-04-16T23:00:00Z",
+      "minutes": 4385.0,
+      "missing_bars": 876,
+      "kind": "weekend_or_holiday"
+    },
+    {
+      "from": "2017-12-22T21:55:00Z",
+      "to": "2017-12-25T23:00:00Z",
+      "minutes": 4385.0,
+      "missing_bars": 876,
+      "kind": "weekend_or_holiday"
+    }
+  ],
+  "bars_by_weekday": {
+    "Friday": 144779,
+    "Monday": 151925,
+    "Sunday": 6849,
+    "Thursday": 155327,
+    "Tuesday": 155909,
+    "Wednesday": 155479
+  },
+  "low_coverage_months": [
+    {
+      "month": "2023-03",
+      "bars": 4583,
+      "trading_days": 26,
+      "bars_per_day": 176.3,
+      "coverage": 0.769
+    },
+    {
+      "month": "2023-07",
+      "bars": 4212,
+      "trading_days": 23,
+      "bars_per_day": 183.1,
+      "coverage": 0.799
+    },
+    {
+      "month": "2023-06",
+      "bars": 4332,
+      "trading_days": 23,
+      "bars_per_day": 188.3,
+      "coverage": 0.822
+    },
+    {
+      "month": "2023-05",
+      "bars": 4530,
+      "trading_days": 24,
+      "bars_per_day": 188.8,
+      "coverage": 0.824
+    },
+    {
+      "month": "2023-04",
+      "bars": 3804,
+      "trading_days": 20,
+      "bars_per_day": 190.2,
+      "coverage": 0.83
+    }
+  ],
+  "monthly_bars": [
+    {
+      "month": "2015-01",
+      "bars": 5751,
+      "trading_days": 26,
+      "bars_per_day": 221.2,
+      "coverage": 0.965
+    },
+    {
+      "month": "2015-02",
+      "bars": 5476,
+      "trading_days": 24,
+      "bars_per_day": 228.2,
+      "coverage": 0.996
+    },
+    {
+      "month": "2015-03",
+      "bars": 6089,
+      "trading_days": 27,
+      "bars_per_day": 225.5,
+      "coverage": 0.984
+    },
+    {
+      "month": "2015-04",
+      "bars": 5815,
+      "trading_days": 26,
+      "bars_per_day": 223.7,
+      "coverage": 0.976
+    },
+    {
+      "month": "2015-05",
+      "bars": 5755,
+      "trading_days": 26,
+      "bars_per_day": 221.3,
+      "coverage": 0.966
+    },
+    {
+      "month": "2015-06",
+      "bars": 6065,
+      "trading_days": 26,
+      "bars_per_day": 233.3,
+      "coverage": 1.018
+    },
+    {
+      "month": "2015-07",
+      "bars": 6267,
+      "trading_days": 27,
+      "bars_per_day": 232.1,
+      "coverage": 1.013
+    },
+    {
+      "month": "2015-08",
+      "bars": 5803,
+      "trading_days": 26,
+      "bars_per_day": 223.2,
+      "coverage": 0.974
+    },
+    {
+      "month": "2015-09",
+      "bars": 6022,
+      "trading_days": 26,
+      "bars_per_day": 231.6,
+      "coverage": 1.011
+    },
+    {
+      "month": "2015-10",
+      "bars": 6061,
+      "trading_days": 26,
+      "bars_per_day": 233.1,
+      "coverage": 1.017
+    },
+    {
+      "month": "2015-11",
+      "bars": 5724,
+      "trading_days": 26,
+      "bars_per_day": 220.2,
+      "coverage": 0.961
+    },
+    {
+      "month": "2015-12",
+      "bars": 6022,
+      "trading_days": 26,
+      "bars_per_day": 231.6,
+      "coverage": 1.011
+    },
+    {
+      "month": "2016-01",
+      "bars": 5487,
+      "trading_days": 25,
+      "bars_per_day": 219.5,
+      "coverage": 0.958
+    },
+    {
+      "month": "2016-02",
+      "bars": 5752,
+      "trading_days": 25,
+      "bars_per_day": 230.1,
+      "coverage": 1.004
+    },
+    {
+      "month": "2016-03",
+      "bars": 6073,
+      "trading_days": 26,
+      "bars_per_day": 233.6,
+      "coverage": 1.019
+    },
+    {
+      "month": "2016-04",
+      "bars": 5786,
+      "trading_days": 25,
+      "bars_per_day": 231.4,
+      "coverage": 1.01
+    },
+    {
+      "month": "2016-05",
+      "bars": 6036,
+      "trading_days": 27,
+      "bars_per_day": 223.6,
+      "coverage": 0.976
+    },
+    {
+      "month": "2016-06",
+      "bars": 6073,
+      "trading_days": 26,
+      "bars_per_day": 233.6,
+      "coverage": 1.019
+    },
+    {
+      "month": "2016-07",
+      "bars": 5748,
+      "trading_days": 26,
+      "bars_per_day": 221.1,
+      "coverage": 0.965
+    },
+    {
+      "month": "2016-08",
+      "bars": 6341,
+      "trading_days": 27,
+      "bars_per_day": 234.9,
+      "coverage": 1.025
+    },
+    {
+      "month": "2016-09",
+      "bars": 6019,
+      "trading_days": 26,
+      "bars_per_day": 231.5,
+      "coverage": 1.01
+    },
+    {
+      "month": "2016-10",
+      "bars": 5796,
+      "trading_days": 26,
+      "bars_per_day": 222.9,
+      "coverage": 0.973
+    },
+    {
+      "month": "2016-11",
+      "bars": 5975,
+      "trading_days": 26,
+      "bars_per_day": 229.8,
+      "coverage": 1.003
+    },
+    {
+      "month": "2016-12",
+      "bars": 5779,
+      "trading_days": 25,
+      "bars_per_day": 231.2,
+      "coverage": 1.009
+    },
+    {
+      "month": "2017-01",
+      "bars": 5757,
+      "trading_days": 26,
+      "bars_per_day": 221.4,
+      "coverage": 0.966
+    },
+    {
+      "month": "2017-02",
+      "bars": 5473,
+      "trading_days": 24,
+      "bars_per_day": 228.0,
+      "coverage": 0.995
+    },
+    {
+      "month": "2017-03",
+      "bars": 6327,
+      "trading_days": 27,
+      "bars_per_day": 234.3,
+      "coverage": 1.022
+    },
+    {
+      "month": "2017-04",
+      "bars": 5254,
+      "trading_days": 24,
+      "bars_per_day": 218.9,
+      "coverage": 0.955
+    },
+    {
+      "month": "2017-05",
+      "bars": 6303,
+      "trading_days": 27,
+      "bars_per_day": 233.4,
+      "coverage": 1.019
+    },
+    {
+      "month": "2017-06",
+      "bars": 6050,
+      "trading_days": 26,
+      "bars_per_day": 232.7,
+      "coverage": 1.015
+    },
+    {
+      "month": "2017-07",
+      "bars": 5768,
+      "trading_days": 26,
+      "bars_per_day": 221.8,
+      "coverage": 0.968
+    },
+    {
+      "month": "2017-08",
+      "bars": 6354,
+      "trading_days": 27,
+      "bars_per_day": 235.3,
+      "coverage": 1.027
+    },
+    {
+      "month": "2017-09",
+      "bars": 5745,
+      "trading_days": 25,
+      "bars_per_day": 229.8,
+      "coverage": 1.003
+    },
+    {
+      "month": "2017-10",
+      "bars": 6095,
+      "trading_days": 27,
+      "bars_per_day": 225.7,
+      "coverage": 0.985
+    },
+    {
+      "month": "2017-11",
+      "bars": 5993,
+      "trading_days": 26,
+      "bars_per_day": 230.5,
+      "coverage": 1.006
+    },
+    {
+      "month": "2017-12",
+      "bars": 5516,
+      "trading_days": 24,
+      "bars_per_day": 229.8,
+      "coverage": 1.003
+    },
+    {
+      "month": "2018-01",
+      "bars": 6048,
+      "trading_days": 27,
+      "bars_per_day": 224.0,
+      "coverage": 0.978
+    },
+    {
+      "month": "2018-02",
+      "bars": 5483,
+      "trading_days": 24,
+      "bars_per_day": 228.5,
+      "coverage": 0.997
+    },
+    {
+      "month": "2018-03",
+      "bars": 5796,
+      "trading_days": 25,
+      "bars_per_day": 231.8,
+      "coverage": 1.012
+    },
+    {
+      "month": "2018-04",
+      "bars": 5818,
+      "trading_days": 26,
+      "bars_per_day": 223.8,
+      "coverage": 0.977
+    },
+    {
+      "month": "2018-05",
+      "bars": 6312,
+      "trading_days": 27,
+      "bars_per_day": 233.8,
+      "coverage": 1.02
+    },
+    {
+      "month": "2018-06",
+      "bars": 5796,
+      "trading_days": 25,
+      "bars_per_day": 231.8,
+      "coverage": 1.012
+    },
+    {
+      "month": "2018-07",
+      "bars": 6049,
+      "trading_days": 27,
+      "bars_per_day": 224.0,
+      "coverage": 0.978
+    },
+    {
+      "month": "2018-08",
+      "bars": 6349,
+      "trading_days": 27,
+      "bars_per_day": 235.1,
+      "coverage": 1.026
+    },
+    {
+      "month": "2018-09",
+      "bars": 5496,
+      "trading_days": 25,
+      "bars_per_day": 219.8,
+      "coverage": 0.959
+    },
+    {
+      "month": "2018-10",
+      "bars": 6360,
+      "trading_days": 27,
+      "bars_per_day": 235.6,
+      "coverage": 1.028
+    },
+    {
+      "month": "2018-11",
+      "bars": 5984,
+      "trading_days": 26,
+      "bars_per_day": 230.2,
+      "coverage": 1.005
+    },
+    {
+      "month": "2018-12",
+      "bars": 5483,
+      "trading_days": 26,
+      "bars_per_day": 210.9,
+      "coverage": 0.92
+    },
+    {
+      "month": "2019-01",
+      "bars": 6036,
+      "trading_days": 27,
+      "bars_per_day": 223.6,
+      "coverage": 0.976
+    },
+    {
+      "month": "2019-02",
+      "bars": 5469,
+      "trading_days": 24,
+      "bars_per_day": 227.9,
+      "coverage": 0.995
+    },
+    {
+      "month": "2019-03",
+      "bars": 5796,
+      "trading_days": 26,
+      "bars_per_day": 222.9,
+      "coverage": 0.973
+    },
+    {
+      "month": "2019-04",
+      "bars": 5784,
+      "trading_days": 25,
+      "bars_per_day": 231.4,
+      "coverage": 1.01
+    },
+    {
+      "month": "2019-05",
+      "bars": 6156,
+      "trading_days": 26,
+      "bars_per_day": 236.8,
+      "coverage": 1.033
+    },
+    {
+      "month": "2019-06",
+      "bars": 5532,
+      "trading_days": 25,
+      "bars_per_day": 221.3,
+      "coverage": 0.966
+    },
+    {
+      "month": "2019-07",
+      "bars": 6309,
+      "trading_days": 27,
+      "bars_per_day": 233.7,
+      "coverage": 1.02
+    },
+    {
+      "month": "2019-08",
+      "bars": 6060,
+      "trading_days": 26,
+      "bars_per_day": 233.1,
+      "coverage": 1.017
+    },
+    {
+      "month": "2019-09",
+      "bars": 5765,
+      "trading_days": 26,
+      "bars_per_day": 221.7,
+      "coverage": 0.967
+    },
+    {
+      "month": "2019-10",
+      "bars": 6360,
+      "trading_days": 27,
+      "bars_per_day": 235.6,
+      "coverage": 1.028
+    },
+    {
+      "month": "2019-11",
+      "bars": 5691,
+      "trading_days": 25,
+      "bars_per_day": 227.6,
+      "coverage": 0.993
+    },
+    {
+      "month": "2019-12",
+      "bars": 5757,
+      "trading_days": 27,
+      "bars_per_day": 213.2,
+      "coverage": 0.93
+    },
+    {
+      "month": "2020-01",
+      "bars": 6024,
+      "trading_days": 27,
+      "bars_per_day": 223.1,
+      "coverage": 0.974
+    },
+    {
+      "month": "2020-02",
+      "bars": 5472,
+      "trading_days": 24,
+      "bars_per_day": 228.0,
+      "coverage": 0.995
+    },
+    {
+      "month": "2020-03",
+      "bars": 6072,
+      "trading_days": 27,
+      "bars_per_day": 224.9,
+      "coverage": 0.981
+    },
+    {
+      "month": "2020-04",
+      "bars": 5796,
+      "trading_days": 25,
+      "bars_per_day": 231.8,
+      "coverage": 1.012
+    },
+    {
+      "month": "2020-05",
+      "bars": 5748,
+      "trading_days": 26,
+      "bars_per_day": 221.1,
+      "coverage": 0.965
+    },
+    {
+      "month": "2020-06",
+      "bars": 6072,
+      "trading_days": 26,
+      "bars_per_day": 233.5,
+      "coverage": 1.019
+    },
+    {
+      "month": "2020-07",
+      "bars": 6288,
+      "trading_days": 27,
+      "bars_per_day": 232.9,
+      "coverage": 1.016
+    },
+    {
+      "month": "2020-08",
+      "bars": 5796,
+      "trading_days": 26,
+      "bars_per_day": 222.9,
+      "coverage": 0.973
+    },
+    {
+      "month": "2020-09",
+      "bars": 6024,
+      "trading_days": 26,
+      "bars_per_day": 231.7,
+      "coverage": 1.011
+    },
+    {
+      "month": "2020-10",
+      "bars": 6060,
+      "trading_days": 26,
+      "bars_per_day": 233.1,
+      "coverage": 1.017
+    },
+    {
+      "month": "2020-11",
+      "bars": 5505,
+      "trading_days": 26,
+      "bars_per_day": 211.7,
+      "coverage": 0.924
+    },
+    {
+      "month": "2020-12",
+      "bars": 6021,
+      "trading_days": 26,
+      "bars_per_day": 231.6,
+      "coverage": 1.011
+    },
+    {
+      "month": "2021-01",
+      "bars": 5484,
+      "trading_days": 25,
+      "bars_per_day": 219.4,
+      "coverage": 0.957
+    },
+    {
+      "month": "2021-02",
+      "bars": 5472,
+      "trading_days": 24,
+      "bars_per_day": 228.0,
+      "coverage": 0.995
+    },
+    {
+      "month": "2021-03",
+      "bars": 6336,
+      "trading_days": 27,
+      "bars_per_day": 234.7,
+      "coverage": 1.024
+    },
+    {
+      "month": "2021-04",
+      "bars": 5784,
+      "trading_days": 25,
+      "bars_per_day": 231.4,
+      "coverage": 1.01
+    },
+    {
+      "month": "2021-05",
+      "bars": 5592,
+      "trading_days": 26,
+      "bars_per_day": 215.1,
+      "coverage": 0.939
+    },
+    {
+      "month": "2021-06",
+      "bars": 6060,
+      "trading_days": 26,
+      "bars_per_day": 233.1,
+      "coverage": 1.017
+    },
+    {
+      "month": "2021-07",
+      "bars": 6012,
+      "trading_days": 26,
+      "bars_per_day": 231.2,
+      "coverage": 1.009
+    },
+    {
+      "month": "2021-08",
+      "bars": 6084,
+      "trading_days": 27,
+      "bars_per_day": 225.3,
+      "coverage": 0.983
+    },
+    {
+      "month": "2021-09",
+      "bars": 6024,
+      "trading_days": 26,
+      "bars_per_day": 231.7,
+      "coverage": 1.011
+    },
+    {
+      "month": "2021-10",
+      "bars": 5808,
+      "trading_days": 26,
+      "bars_per_day": 223.4,
+      "coverage": 0.975
+    },
+    {
+      "month": "2021-11",
+      "bars": 5970,
+      "trading_days": 26,
+      "bars_per_day": 229.6,
+      "coverage": 1.002
+    },
+    {
+      "month": "2021-12",
+      "bars": 6060,
+      "trading_days": 26,
+      "bars_per_day": 233.1,
+      "coverage": 1.017
+    },
+    {
+      "month": "2022-01",
+      "bars": 5760,
+      "trading_days": 26,
+      "bars_per_day": 221.5,
+      "coverage": 0.967
+    },
+    {
+      "month": "2022-02",
+      "bars": 5490,
+      "trading_days": 24,
+      "bars_per_day": 228.8,
+      "coverage": 0.998
+    },
+    {
+      "month": "2022-03",
+      "bars": 6336,
+      "trading_days": 27,
+      "bars_per_day": 234.7,
+      "coverage": 1.024
+    },
+    {
+      "month": "2022-04",
+      "bars": 5508,
+      "trading_days": 24,
+      "bars_per_day": 229.5,
+      "coverage": 1.002
+    },
+    {
+      "month": "2022-05",
+      "bars": 6054,
+      "trading_days": 27,
+      "bars_per_day": 224.2,
+      "coverage": 0.978
+    },
+    {
+      "month": "2022-06",
+      "bars": 6042,
+      "trading_days": 26,
+      "bars_per_day": 232.4,
+      "coverage": 1.014
+    },
+    {
+      "month": "2022-07",
+      "bars": 5766,
+      "trading_days": 26,
+      "bars_per_day": 221.8,
+      "coverage": 0.968
+    },
+    {
+      "month": "2022-08",
+      "bars": 6348,
+      "trading_days": 27,
+      "bars_per_day": 235.1,
+      "coverage": 1.026
+    },
+    {
+      "month": "2022-09",
+      "bars": 6030,
+      "trading_days": 26,
+      "bars_per_day": 231.9,
+      "coverage": 1.012
+    },
+    {
+      "month": "2022-10",
+      "bars": 5819,
+      "trading_days": 26,
+      "bars_per_day": 223.8,
+      "coverage": 0.977
+    },
+    {
+      "month": "2022-11",
+      "bars": 5991,
+      "trading_days": 26,
+      "bars_per_day": 230.4,
+      "coverage": 1.005
+    },
+    {
+      "month": "2022-12",
+      "bars": 5784,
+      "trading_days": 25,
+      "bars_per_day": 231.4,
+      "coverage": 1.01
+    },
+    {
+      "month": "2023-01",
+      "bars": 5724,
+      "trading_days": 26,
+      "bars_per_day": 220.2,
+      "coverage": 0.961
+    },
+    {
+      "month": "2023-02",
+      "bars": 4950,
+      "trading_days": 23,
+      "bars_per_day": 215.2,
+      "coverage": 0.939
+    },
+    {
+      "month": "2023-03",
+      "bars": 4583,
+      "trading_days": 26,
+      "bars_per_day": 176.3,
+      "coverage": 0.769
+    },
+    {
+      "month": "2023-04",
+      "bars": 3804,
+      "trading_days": 20,
+      "bars_per_day": 190.2,
+      "coverage": 0.83
+    },
+    {
+      "month": "2023-05",
+      "bars": 4530,
+      "trading_days": 24,
+      "bars_per_day": 188.8,
+      "coverage": 0.824
+    },
+    {
+      "month": "2023-06",
+      "bars": 4332,
+      "trading_days": 23,
+      "bars_per_day": 188.3,
+      "coverage": 0.822
+    },
+    {
+      "month": "2023-07",
+      "bars": 4212,
+      "trading_days": 23,
+      "bars_per_day": 183.1,
+      "coverage": 0.799
+    },
+    {
+      "month": "2023-08",
+      "bars": 6348,
+      "trading_days": 27,
+      "bars_per_day": 235.1,
+      "coverage": 1.026
+    },
+    {
+      "month": "2023-09",
+      "bars": 5740,
+      "trading_days": 25,
+      "bars_per_day": 229.6,
+      "coverage": 1.002
+    },
+    {
+      "month": "2023-10",
+      "bars": 6096,
+      "trading_days": 27,
+      "bars_per_day": 225.8,
+      "coverage": 0.985
+    },
+    {
+      "month": "2023-11",
+      "bars": 5967,
+      "trading_days": 26,
+      "bars_per_day": 229.5,
+      "coverage": 1.002
+    },
+    {
+      "month": "2023-12",
+      "bars": 5508,
+      "trading_days": 24,
+      "bars_per_day": 229.5,
+      "coverage": 1.002
+    },
+    {
+      "month": "2024-01",
+      "bars": 6006,
+      "trading_days": 27,
+      "bars_per_day": 222.4,
+      "coverage": 0.971
+    },
+    {
+      "month": "2024-02",
+      "bars": 5764,
+      "trading_days": 25,
+      "bars_per_day": 230.6,
+      "coverage": 1.006
+    },
+    {
+      "month": "2024-03",
+      "bars": 5520,
+      "trading_days": 25,
+      "bars_per_day": 220.8,
+      "coverage": 0.964
+    },
+    {
+      "month": "2024-04",
+      "bars": 6060,
+      "trading_days": 26,
+      "bars_per_day": 233.1,
+      "coverage": 1.017
+    },
+    {
+      "month": "2024-05",
+      "bars": 6306,
+      "trading_days": 27,
+      "bars_per_day": 233.6,
+      "coverage": 1.019
+    },
+    {
+      "month": "2024-06",
+      "bars": 5502,
+      "trading_days": 25,
+      "bars_per_day": 220.1,
+      "coverage": 0.961
+    },
+    {
+      "month": "2024-07",
+      "bars": 6318,
+      "trading_days": 27,
+      "bars_per_day": 234.0,
+      "coverage": 1.021
+    },
+    {
+      "month": "2024-08",
+      "bars": 6060,
+      "trading_days": 26,
+      "bars_per_day": 233.1,
+      "coverage": 1.017
+    },
+    {
+      "month": "2024-09",
+      "bars": 5778,
+      "trading_days": 26,
+      "bars_per_day": 222.2,
+      "coverage": 0.97
+    },
+    {
+      "month": "2024-10",
+      "bars": 6348,
+      "trading_days": 27,
+      "bars_per_day": 235.1,
+      "coverage": 1.026
+    },
+    {
+      "month": "2024-11",
+      "bars": 5715,
+      "trading_days": 25,
+      "bars_per_day": 228.6,
+      "coverage": 0.998
+    },
+    {
+      "month": "2024-12",
+      "bars": 5756,
+      "trading_days": 27,
+      "bars_per_day": 213.2,
+      "coverage": 0.93
+    },
+    {
+      "month": "2025-01",
+      "bars": 6041,
+      "trading_days": 27,
+      "bars_per_day": 223.7,
+      "coverage": 0.976
+    },
+    {
+      "month": "2025-02",
+      "bars": 5490,
+      "trading_days": 24,
+      "bars_per_day": 228.8,
+      "coverage": 0.998
+    },
+    {
+      "month": "2025-03",
+      "bars": 5796,
+      "trading_days": 26,
+      "bars_per_day": 222.9,
+      "coverage": 0.973
+    },
+    {
+      "month": "2025-04",
+      "bars": 5794,
+      "trading_days": 25,
+      "bars_per_day": 231.8,
+      "coverage": 1.012
+    },
+    {
+      "month": "2025-05",
+      "bars": 6030,
+      "trading_days": 26,
+      "bars_per_day": 231.9,
+      "coverage": 1.012
+    },
+    {
+      "month": "2025-06",
+      "bars": 5778,
+      "trading_days": 26,
+      "bars_per_day": 222.2,
+      "coverage": 0.97
+    },
+    {
+      "month": "2025-07",
+      "bars": 6300,
+      "trading_days": 27,
+      "bars_per_day": 233.3,
+      "coverage": 1.018
+    },
+    {
+      "month": "2025-08",
+      "bars": 5795,
+      "trading_days": 26,
+      "bars_per_day": 222.9,
+      "coverage": 0.973
+    },
+    {
+      "month": "2025-09",
+      "bars": 6042,
+      "trading_days": 26,
+      "bars_per_day": 232.4,
+      "coverage": 1.014
+    },
+    {
+      "month": "2025-10",
+      "bars": 6324,
+      "trading_days": 27,
+      "bars_per_day": 234.2,
+      "coverage": 1.022
+    },
+    {
+      "month": "2025-11",
+      "bars": 5474,
+      "trading_days": 25,
+      "bars_per_day": 219.0,
+      "coverage": 0.956
+    },
+    {
+      "month": "2025-12",
+      "bars": 5946,
+      "trading_days": 27,
+      "bars_per_day": 220.2,
+      "coverage": 0.961
+    }
+  ],
+  "price_min": 1046.38,
+  "price_max": 4549.715,
+  "warnings": [
+    "5 month(s) below 85% of the median bars-per-day, worst 2023-03 at 77% of median"
+  ]
+}
