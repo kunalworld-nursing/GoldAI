@@ -1,0 +1,441 @@
+"""Candle Range Theory (CRT) - the mechanical slice of Sham's framework.
+
+Source: "CRT - Sham CPI Notes" (ShamSpeculator / Torio Trades), chapter 21 and
+the range-trading chapters. The rules that are actually testable on OHLC bars
+are implemented here; everything that needs a human judgement call is listed in
+``docs/crt_rules.md`` and is NOT implemented.
+
+The notes' own terms, and what they map to in code:
+
+* **First candle - the ranging candle.** Its high and low are the range.
+  -> ``range_high``/``range_low`` of a completed higher-timeframe candle.
+* **Second candle - the manipulation candle.** It purges the first candle's
+  range, "often forming a turtle soup". A close back inside the range raises
+  the odds of a reversal; a close outside lowers them.
+  -> a wick beyond the range, followed by a close back inside it.
+* **Third candle - the distribution candle.** First target 50% of the range,
+  second target the opposing end.
+  -> the trade is held at most one HTF candle and targets the mid or the far side.
+* **Trade the 3rd candle (conformational CRT).** The notes call this the
+  simpler, higher-probability version for a beginner: wait for confirmation.
+  -> the default variant enters only after the reclaim close.
+* **Key times.** Purges are expected at 1, 3, 6, 8, 9 and 11 AM EST; the
+  London and New York killzones are the tradable windows.
+  -> an optional UTC hour filter, with the EST->UTC conversion documented.
+* **Key levels.** The best CRTs form at higher-timeframe key levels, with the
+  previous day's and previous week's high/low named explicitly.
+  -> an optional filter that requires the purge to happen at a prior
+  day/week extreme.
+
+What is deliberately NOT here: draw on liquidity, narrative, market profiling,
+orderflow, SMT divergence, orderblock/kiss-of-death entries as the notes define
+them, and any discretion about "which CRT is the right one". Those decide which
+CRTs a human would take, and a backtest that guesses at them would be inventing
+the strategy rather than testing it.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+from . import metrics as mt
+from .backtester import BacktestResult, _round_lots
+from . import indicators as ind
+
+
+@dataclass
+class CRTConfig:
+    """One mechanical CRT variant. Every field is a decision, not a default."""
+
+    name: str = "crt"
+    htf: str = "D"                  # "D" (daily range) or "4H" (four-hour range)
+    target: str = "mid"             # "mid" = 50% of the range, "opposite" = far end
+    entry_mode: str = "next_candle"  # "next_candle" = trade the 3rd candle at its open;
+                                     # "retest" = trade the 3rd candle on a retest of the boundary;
+                                     # "reclaim" = trade the 2nd candle as soon as it reclaims
+    require_reclaim: bool = True    # False = enter on the purge itself (turtle soup)
+    stop_buffer_atr: float = 0.25   # stop sits beyond the purge extreme
+    max_setups_per_candle: int = 1  # one attempt per side per HTF candle
+    max_bars_in_trade: Optional[int] = 96   # distribution must happen inside the next candle
+    killzone_utc: Optional[Tuple[int, int]] = None
+    require_key_level: bool = False
+    key_level_atr: float = 0.25
+    initial_balance: float = 5000.0
+    risk_per_trade: float = 0.005   # the notes' own simple plan uses 0.5%
+    spread_usd: float = 0.30
+    slippage_usd: float = 0.05
+    commission_per_lot_per_side: float = 3.5
+    contract_size: float = 100.0
+    lot_step: float = 0.01
+    min_lot: float = 0.01
+    max_lot: float = 50.0
+    bar_minutes: int = 15
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def build_htf(bars: pd.DataFrame, htf: str = "D") -> pd.DataFrame:
+    """Aggregate M15 bars into daily or 4-hour candles (UTC boundaries)."""
+    rule = "1D" if htf.upper() == "D" else "4h"
+    df = bars.copy()
+    df["time"] = pd.to_datetime(df["time"], utc=True)
+    out = (
+        df.set_index("time")
+        .resample(rule, label="left", closed="left")
+        .agg({"open": "first", "high": "max", "low": "min", "close": "last"})
+        .dropna()
+        .reset_index()
+    )
+    return out
+
+
+def _prior_levels(bars: pd.DataFrame) -> pd.DataFrame:
+    """Prior day and prior week highs/lows, mapped onto each M15 bar."""
+    df = bars.copy()
+    df["time"] = pd.to_datetime(df["time"], utc=True)
+    day = df.set_index("time").resample("1D").agg({"high": "max", "low": "min"}).dropna()
+    day_prev = day.shift(1)
+    week = df.set_index("time").resample("W-MON", label="left", closed="left").agg(
+        {"high": "max", "low": "min"}
+    ).dropna()
+    week_prev = week.shift(1)
+    out = df[["time"]].copy()
+    key = df["time"].dt.floor("D")
+    out["pdh"] = key.map(day_prev["high"]).to_numpy()
+    out["pdl"] = key.map(day_prev["low"]).to_numpy()
+    wk = (df["time"].dt.tz_localize(None).dt.to_period("W-SUN").dt.start_time
+          .dt.tz_localize("UTC"))
+    out["pwh"] = wk.map(week_prev["high"]).to_numpy()
+    out["pwl"] = wk.map(week_prev["low"]).to_numpy()
+    return out
+
+
+def find_setups(bars: pd.DataFrame, cfg: CRTConfig) -> List[Dict]:
+    """Scan the M15 bars and return every mechanical CRT setup."""
+    bars = bars.reset_index(drop=True)
+    times = pd.to_datetime(bars["time"], utc=True)
+    high = bars["high"].to_numpy(float)
+    low = bars["low"].to_numpy(float)
+    close = bars["close"].to_numpy(float)
+    open_ = bars["open"].to_numpy(float)
+    atr = ind.atr(bars["high"], bars["low"], bars["close"], 14).to_numpy(float)
+    hours = times.dt.hour.to_numpy()
+
+    levels = _prior_levels(bars)
+    pdh = levels["pdh"].to_numpy(float)
+    pdl = levels["pdl"].to_numpy(float)
+    pwh = levels["pwh"].to_numpy(float)
+    pwl = levels["pwl"].to_numpy(float)
+
+    htf = build_htf(bars, cfg.htf)
+    htf_times = pd.to_datetime(htf["time"], utc=True).to_numpy()
+    htf_high = htf["high"].to_numpy(float)
+    htf_low = htf["low"].to_numpy(float)
+
+    # which M15 bars belong to which HTF candle window
+    bar_htf = np.searchsorted(htf_times, times.to_numpy(), side="right") - 1
+    n_htf = len(htf_times)
+
+    setups: List[Dict] = []
+    for j in range(n_htf - 1):
+        rng_high, rng_low = htf_high[j], htf_low[j]
+        if not np.isfinite(rng_high) or not np.isfinite(rng_low) or rng_high <= rng_low:
+            continue
+        mid = (rng_high + rng_low) / 2.0
+        idx = np.where(bar_htf == j + 1)[0]
+        if len(idx) == 0:
+            continue
+
+        purged_high = purged_low = False
+        extreme_high = extreme_low = None
+        extreme_high_idx = extreme_low_idx = None
+        setups_high = setups_low = 0
+
+        # --- conformational CRT: the manipulation candle is finished, so the
+        # third candle is the one to trade. Enter at its first bar.
+        if cfg.entry_mode == "next_candle" and j + 2 < n_htf:
+            nxt = np.where(bar_htf == j + 2)[0]
+            if len(nxt):
+                entry_idx = int(nxt[0])
+                candle_close = htf["close"].to_numpy(float)[j + 1]
+                candle_high = htf_high[j + 1]
+                candle_low = htf_low[j + 1]
+                atr_ref = atr[entry_idx] if np.isfinite(atr[entry_idx]) else np.nan
+                manip = np.where(bar_htf == j + 1)[0]
+                hi_idx = int(manip[np.argmax(high[manip])]) if len(manip) else entry_idx
+                lo_idx = int(manip[np.argmin(low[manip])]) if len(manip) else entry_idx
+                if np.isfinite(atr_ref) and atr_ref > 0:
+                    if candle_high > rng_high and candle_close < rng_high:
+                        stop = candle_high + cfg.stop_buffer_atr * atr_ref
+                        target = mid if cfg.target == "mid" else rng_low
+                        if stop > open_[entry_idx] and target < open_[entry_idx]:
+                            setups.append(self_dict(cfg, "short", entry_idx, entry_idx - 1, times,
+                                                    open_[entry_idx], stop, target, rng_high, rng_low,
+                                                    hours, pdh[entry_idx], pdl[entry_idx],
+                                                    pwh[entry_idx], pwl[entry_idx], atr_ref, j,
+                                                    purge_idx=hi_idx))
+                    if candle_low < rng_low and candle_close > rng_low:
+                        stop = candle_low - cfg.stop_buffer_atr * atr_ref
+                        target = mid if cfg.target == "mid" else rng_high
+                        if stop < open_[entry_idx] and target > open_[entry_idx]:
+                            setups.append(self_dict(cfg, "long", entry_idx, entry_idx - 1, times,
+                                                    open_[entry_idx], stop, target, rng_high, rng_low,
+                                                    hours, pdh[entry_idx], pdl[entry_idx],
+                                                    pwh[entry_idx], pwl[entry_idx], atr_ref, j,
+                                                    purge_idx=lo_idx))
+
+        # --- conformational CRT with a retest entry ("kiss of death" reading):
+        # the manipulation candle has purged and closed back inside; during the
+        # third candle price returns to the range boundary, and that retest is
+        # where the trade is taken.
+        if cfg.entry_mode == "retest" and j + 2 < n_htf:
+            manip = np.where(bar_htf == j + 1)[0]
+            nxt = np.where(bar_htf == j + 2)[0]
+            if len(manip) and len(nxt):
+                c_high = htf_high[j + 1]
+                c_low = htf_low[j + 1]
+                c_close = htf["close"].to_numpy(float)[j + 1]
+                hi_i = int(manip[np.argmax(high[manip])])
+                lo_i = int(manip[np.argmin(low[manip])])
+                bearish = c_high > rng_high and c_close < rng_high
+                bullish = c_low < rng_low and c_close > rng_low
+                done_long = done_short = False
+                for k in nxt:
+                    if not np.isfinite(atr[k]) or atr[k] <= 0:
+                        continue
+                    entry_idx = k + 1
+                    if entry_idx >= len(bars):
+                        break
+                    if bearish and not done_short and high[k] >= rng_high:
+                        stop = c_high + cfg.stop_buffer_atr * atr[k]
+                        target = mid if cfg.target == "mid" else rng_low
+                        if stop > open_[entry_idx] and target < open_[entry_idx]:
+                            setups.append(self_dict(cfg, "short", entry_idx, k, times,
+                                                    open_[entry_idx], stop, target, rng_high, rng_low,
+                                                    hours, pdh[k], pdl[k], pwh[k], pwl[k], atr[k], j,
+                                                    purge_idx=hi_i))
+                            done_short = True
+                    if bullish and not done_long and low[k] <= rng_low:
+                        stop = c_low - cfg.stop_buffer_atr * atr[k]
+                        target = mid if cfg.target == "mid" else rng_high
+                        if stop < open_[entry_idx] and target > open_[entry_idx]:
+                            setups.append(self_dict(cfg, "long", entry_idx, k, times,
+                                                    open_[entry_idx], stop, target, rng_high, rng_low,
+                                                    hours, pdh[k], pdl[k], pwh[k], pwl[k], atr[k], j,
+                                                    purge_idx=lo_i))
+                            done_long = True
+
+        if cfg.entry_mode != "next_candle":
+          for i in idx:
+              if not np.isfinite(atr[i]) or atr[i] <= 0:
+                  continue
+              if high[i] > rng_high:
+                  purged_high = True
+                  if extreme_high is None or high[i] > extreme_high:
+                      extreme_high = high[i]
+                      extreme_high_idx = i
+              if low[i] < rng_low:
+                  purged_low = True
+                  if extreme_low is None or low[i] < extreme_low:
+                      extreme_low = low[i]
+                      extreme_low_idx = i
+
+              # --- bearish: purge above the range, then close back inside
+              if (purged_high and setups_high < cfg.max_setups_per_candle
+                      and (not cfg.require_reclaim or close[i] < rng_high)):
+                  entry_idx = i + 1
+                  if entry_idx < len(bars):
+                      stop = extreme_high + cfg.stop_buffer_atr * atr[i]
+                      target = mid if cfg.target == "mid" else rng_low
+                      if stop > open_[entry_idx] and target < open_[entry_idx]:
+                          setups.append(self_dict(cfg, "short", entry_idx, i, times, open_[entry_idx],
+                                                  stop, target, rng_high, rng_low, hours,
+                                                  pdh[i], pdl[i], pwh[i], pwl[i], atr[i], j,
+                              purge_idx=extreme_high_idx))
+                          setups_high += 1
+
+              # --- bullish: purge below the range, then close back inside
+              if (purged_low and setups_low < cfg.max_setups_per_candle
+                      and (not cfg.require_reclaim or close[i] > rng_low)):
+                  entry_idx = i + 1
+                  if entry_idx < len(bars):
+                      stop = extreme_low - cfg.stop_buffer_atr * atr[i]
+                      target = mid if cfg.target == "mid" else rng_high
+                      if stop < open_[entry_idx] and target > open_[entry_idx]:
+                          setups.append(self_dict(cfg, "long", entry_idx, i, times, open_[entry_idx],
+                                                  stop, target, rng_high, rng_low, hours,
+                                                  pdh[i], pdl[i], pwh[i], pwl[i], atr[i], j,
+                              purge_idx=extreme_low_idx))
+                          setups_low += 1
+
+    # filters that need the whole record
+    filtered = []
+    for s in setups:
+        if cfg.killzone_utc is not None:
+            start, end = cfg.killzone_utc
+            purge_hour = int(s.get("purge_hour", s["entry_hour"]))
+            if not (start <= purge_hour < end):
+                continue
+        if cfg.require_key_level:
+            tol = cfg.key_level_atr * s["atr"]
+            if s["direction"] == "short":
+                refs = [v for v in (s["pwh"], s["pdh"]) if v is not None]
+                near = min((abs(s["range_high"] - v) for v in refs), default=float("inf"))
+            else:
+                refs = [v for v in (s["pwl"], s["pdl"]) if v is not None]
+                near = min((abs(s["range_low"] - v) for v in refs), default=float("inf"))
+            if not (near <= tol):
+                continue
+        filtered.append(s)
+    return filtered
+
+
+def self_dict(cfg, direction, entry_idx, signal_idx, times, entry_ref, stop, target,
+              rng_high, rng_low, hours, pdh, pdl, pwh, pwl, atr, htf_index,
+              purge_idx=None) -> Dict:
+    purge_idx = signal_idx if purge_idx is None else purge_idx
+    return {
+        "direction": direction,
+        "purge_time": str(times.iloc[purge_idx]),
+        "purge_hour": int(hours[purge_idx]),
+        "entry_index": int(entry_idx),
+        "signal_index": int(signal_idx),
+        "signal_time": str(times.iloc[signal_idx]),
+        "entry_time": str(times.iloc[entry_idx]),
+        "entry_hour": int(hours[entry_idx]),
+        "entry_price": float(entry_ref),
+        "stop": float(stop),
+        "target": float(target),
+        "range_high": float(rng_high),
+        "range_low": float(rng_low),
+        "atr": float(atr),
+        "htf_index": int(htf_index),
+        "pdh": float(pdh) if np.isfinite(pdh) else None,
+        "pdl": float(pdl) if np.isfinite(pdl) else None,
+        "pwh": float(pwh) if np.isfinite(pwh) else None,
+        "pwl": float(pwl) if np.isfinite(pwl) else None,
+    }
+
+
+def run_crt_backtest(bars: pd.DataFrame, cfg: CRTConfig,
+                     setups: Optional[List[Dict]] = None) -> BacktestResult:
+    """Event loop for the CRT setups, with the same cost model as the ML backtester."""
+    bars = bars.reset_index(drop=True)
+    setups = find_setups(bars, cfg) if setups is None else setups
+    by_entry = {}
+    for s in setups:
+        by_entry.setdefault(s["entry_index"], []).append(s)
+
+    open_ = bars["open"].to_numpy(float)
+    high = bars["high"].to_numpy(float)
+    low = bars["low"].to_numpy(float)
+    close = bars["close"].to_numpy(float)
+
+    balance = cfg.initial_balance
+    pos = None
+    trades = []
+    eq_t, eq_v = [], []
+    skipped = {"no_setup": 0, "already_open": 0, "lot_too_small": 0}
+
+    for i in range(len(bars)):
+        if pos is not None:
+            exit_price = reason = None
+            if pos["direction"] == "long":
+                if open_[i] <= pos["stop"]:
+                    exit_price, reason = open_[i], "gap_stop"
+                elif open_[i] >= pos["target"]:
+                    exit_price, reason = open_[i], "gap_target"
+                elif low[i] <= pos["stop"] and high[i] >= pos["target"]:
+                    exit_price, reason = pos["stop"], "stop_same_bar"
+                elif low[i] <= pos["stop"]:
+                    exit_price, reason = pos["stop"], "stop"
+                elif high[i] >= pos["target"]:
+                    exit_price, reason = pos["target"], "target"
+            else:
+                if open_[i] >= pos["stop"]:
+                    exit_price, reason = open_[i], "gap_stop"
+                elif open_[i] <= pos["target"]:
+                    exit_price, reason = open_[i], "gap_target"
+                elif high[i] >= pos["stop"] and low[i] <= pos["target"]:
+                    exit_price, reason = pos["stop"], "stop_same_bar"
+                elif high[i] >= pos["stop"]:
+                    exit_price, reason = pos["stop"], "stop"
+                elif low[i] <= pos["target"]:
+                    exit_price, reason = pos["target"], "target"
+
+            if exit_price is None and cfg.max_bars_in_trade is not None:
+                if i - pos["entry_index"] >= cfg.max_bars_in_trade:
+                    exit_price, reason = close[i], "time_exit"
+
+            if exit_price is not None:
+                fill = exit_price if pos["direction"] == "long" else exit_price + cfg.spread_usd
+                fill += -cfg.slippage_usd if pos["direction"] == "long" else cfg.slippage_usd
+                gross = (fill - pos["entry"]) * cfg.contract_size * pos["lots"]
+                if pos["direction"] == "short":
+                    gross = (pos["entry"] - fill) * cfg.contract_size * pos["lots"]
+                commission = cfg.commission_per_lot_per_side * 2 * pos["lots"]
+                pnl = gross - commission
+                balance += pnl
+                trades.append({
+                    "entry_time": pos["entry_time"], "exit_time": bars["time"].iloc[i],
+                    "direction": pos["direction"], "entry_price": round(pos["entry"], 5),
+                    "exit_price": round(fill, 5), "stop": round(pos["stop"], 5),
+                    "target": round(pos["target"], 5), "lots": pos["lots"],
+                    "gross": round(gross, 2), "commission": round(commission, 2),
+                    "swap": 0.0,
+                    "costs": round(commission + cfg.spread_usd * cfg.contract_size * pos["lots"], 2),
+                    "pnl": round(pnl, 2),
+                    "r_multiple": round(pnl / pos["risk_amount"], 3) if pos["risk_amount"] else None,
+                    "bars_held": int(i - pos["entry_index"]),
+                    "exit_reason": reason,
+                    "setup_time": pos["setup_time"],
+                })
+                pos = None
+
+        if pos is None and i in by_entry:
+            candidates = by_entry[i]
+            s = candidates[0]
+            stop_distance = abs(s["stop"] - open_[i])
+            if stop_distance <= 0:
+                skipped["no_setup"] += 1
+            else:
+                risk_amount = balance * cfg.risk_per_trade
+                lots = _round_lots(risk_amount / (stop_distance * cfg.contract_size),
+                                   cfg.lot_step, cfg.min_lot, cfg.max_lot)
+                if lots <= 0:
+                    skipped["lot_too_small"] += 1
+                else:
+                    if s["direction"] == "long":
+                        entry = open_[i] + cfg.spread_usd + cfg.slippage_usd
+                    else:
+                        entry = open_[i] - cfg.slippage_usd
+                    pos = {
+                        "direction": s["direction"], "entry": entry, "stop": s["stop"],
+                        "target": s["target"], "lots": lots, "entry_index": i,
+                        "entry_time": bars["time"].iloc[i], "risk_amount": risk_amount,
+                        "setup_time": s["signal_time"],
+                    }
+        elif pos is not None and i in by_entry:
+            skipped["already_open"] += 1
+
+        unreal = 0.0
+        if pos is not None:
+            mark = close[i] if pos["direction"] == "long" else close[i] + cfg.spread_usd
+            unreal = (mark - pos["entry"]) * cfg.contract_size * pos["lots"]
+            if pos["direction"] == "short":
+                unreal = (pos["entry"] - mark) * cfg.contract_size * pos["lots"]
+        eq_t.append(bars["time"].iloc[i])
+        eq_v.append(balance + unreal)
+
+    trades_df = pd.DataFrame(trades)
+    equity_df = pd.DataFrame({"time": eq_t, "equity": eq_v})
+    stats = mt.compute_metrics(equity_df, trades_df, cfg.initial_balance, cfg.bar_minutes)
+    stats["setups_found"] = len(setups)
+    stats["skipped"] = skipped
+    return BacktestResult(trades=trades_df, equity=equity_df, metrics=stats,
+                          config=cfg.to_dict(), signals_used=len(setups),
+                          entries_skipped=skipped)
